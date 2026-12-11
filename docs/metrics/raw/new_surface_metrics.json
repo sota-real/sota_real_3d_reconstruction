@@ -1,0 +1,18 @@
+[
+  {
+    "name": "VBGL",
+    "seconds": 4.17,
+    "verts": 117548,
+    "faces": 221679,
+    "median_pct": 0.051,
+    "p90_pct": 0.363
+  },
+  {
+    "name": "RIMLS",
+    "seconds": 6.74,
+    "verts": 146014,
+    "faces": 227049,
+    "median_pct": 0.038,
+    "p90_pct": 1.081
+  }
+]

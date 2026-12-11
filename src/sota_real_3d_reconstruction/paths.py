@@ -1,0 +1,55 @@
+"""项目内固定路径。全部可用环境变量覆盖，便于换机器 / 换权重目录。
+
+环境变量：
+    SOTA_REAL_3D_RECONSTRUCTION_OUTPUT      运行产物根目录（默认 ``<项目>/outputs``）
+    SOTA_REAL_3D_RECONSTRUCTION_CACHE       重建缓存 pickle（默认 ``<OUTPUT>/cache/recon_cache.pkl``）
+    SOTA_REAL_3D_RECONSTRUCTION_WEIGHTS     第三方权重根目录（默认 ``<项目>/weights``）
+    SOTA_REAL_3D_RECONSTRUCTION_VGGT_CKPT   VGGT-Omega 权重（默认 ``<WEIGHTS>/vggt-omega/vggt_omega_1b_512.pt``）
+"""
+
+import os
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]          # src/sota_real_3d_reconstruction/paths.py -> 项目根
+DATA_DIR = PROJECT_ROOT / "data"
+DOCS_DIR = PROJECT_ROOT / "docs"
+
+OUTPUT_DIR = Path(os.environ.get("SOTA_REAL_3D_RECONSTRUCTION_OUTPUT", PROJECT_ROOT / "outputs"))
+WEIGHTS_DIR = Path(os.environ.get("SOTA_REAL_3D_RECONSTRUCTION_WEIGHTS", PROJECT_ROOT / "weights"))
+CACHE_FILE = Path(os.environ.get("SOTA_REAL_3D_RECONSTRUCTION_CACHE", OUTPUT_DIR / "cache" / "recon_cache.pkl"))
+VGGT_CHECKPOINT = Path(os.environ.get(
+    "SOTA_REAL_3D_RECONSTRUCTION_VGGT_CKPT", WEIGHTS_DIR / "vggt-omega" / "vggt_omega_1b_512.pt"))
+
+# 两个固定数据集：14 张全量 / 7 帧 lite 子集（scripts/make_lite.py 生成）
+SET_NAMES = ("images", "images_lite")
+IMAGE_SUFFIXES = (".jpg", ".jpeg", ".JPG", ".JPEG", ".png", ".PNG")
+
+
+def set_dir(set_name: str) -> Path:
+    return DATA_DIR / set_name
+
+
+def sample_images(set_name: str) -> list[Path]:
+    """按文件名排序返回某数据集的全部图像；也允许直接传一个目录路径。"""
+    directory = Path(set_name) if Path(set_name).is_dir() else set_dir(set_name)
+    paths = sorted(p for ext in IMAGE_SUFFIXES for p in directory.glob(f"*{ext}"))
+    if not paths:
+        raise FileNotFoundError(f"数据集 {set_name} 没有图像: {directory}")
+    return paths
+
+
+def baseline_code_dir(name: str) -> Path | None:
+    """第三方方案源码目录（ZipMap / ABot-Recon 未打包，以 clone 方式使用）。
+
+    优先级：环境变量 ``SOTA_REAL_3D_RECONSTRUCTION_<NAME>_DIR``（name 大写、``-`` 换成 ``_``，如 ``SOTA_REAL_3D_RECONSTRUCTION_ABOT_RECON_DIR``）
+    > ``<项目>/third_party/<name>``。
+    """
+    env = os.environ.get("SOTA_REAL_3D_RECONSTRUCTION_" + name.upper().replace("-", "_") + "_DIR")
+    for candidate in (Path(env) if env else None, PROJECT_ROOT / "third_party" / name):
+        if candidate is not None and candidate.is_dir():
+            return candidate
+    return None
+
+
+def weights_subdir(name: str) -> Path:
+    return WEIGHTS_DIR / name

@@ -1,0 +1,28 @@
+{
+  "frames": 14,
+  "size": 512,
+  "rows": {
+    "colmap": {
+      "predicted_fov_h_deg": 39.726016998291016,
+      "predicted_fov_w_deg": 55.61185073852539,
+      "predicted_fov_h_std_deg": 1.0125588178634644,
+      "input_fov_h_deg": 63.90096912974518,
+      "input_fov_w_deg": 84.4480027753552,
+      "canvas_hw": [
+        352,
+        512
+      ]
+    },
+    "fov": {
+      "predicted_fov_h_deg": 39.768497467041016,
+      "predicted_fov_w_deg": 55.665950775146484,
+      "predicted_fov_h_std_deg": 1.0178202390670776,
+      "input_fov_h_deg": 63.49729444642359,
+      "input_fov_w_deg": 83.99999999999999,
+      "canvas_hw": [
+        352,
+        512
+      ]
+    }
+  }
+}

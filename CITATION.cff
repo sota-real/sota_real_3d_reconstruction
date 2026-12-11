@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this lab in your work, please cite it as well as the compared methods."
+title: "sota_real_3d_reconstruction: 相机标定与三维重建 实验基准"
+type: software
+authors:
+  - given-names: "hrzn"
+version: "0.3.0"
+date-released: "2026-12-07"
+license: MIT
+repository-code: "https://example.com/sota_real_3d_reconstruction"
+abstract: >-
+  sota_real 系列中的 3D 重建方向（标定 / 位姿 / 点云 / 表面）。
+  以「图像 → 相机标定 → 相机位姿 → 点云 → 稠密表面」为主线，在相同的 14 张 / 7 张工业机房影像上本地实测
+  VGGT-Omega、Any3R、ZipMap、GLUEMAP、ABot-Recon、Depth Anything 3、COLMAP 的位姿与点云，
+  Open3D Poisson / TSDF / VoxelBlockGrid、PyMeshLab Screened Poisson / RIMLS、NKSR 的表面重建，
+  统一 Umeyama 对齐、统一计时口径、统一视觉对比，并按维度维护当前最优方案。
+  汇总报告见 docs/summary.md。

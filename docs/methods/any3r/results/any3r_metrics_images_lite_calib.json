@@ -1,0 +1,46 @@
+{
+  "time_s": 0.375991774000795,
+  "s_per_frame": 0.05371311057154214,
+  "points": 977713,
+  "preprocess_s": 2.8,
+  "forward_all_s": [
+    0.4,
+    0.4,
+    0.38
+  ],
+  "peak_mem_gb": 7.38,
+  "size": 512,
+  "canvas_hw": [
+    352,
+    512
+  ],
+  "camera": "colmap",
+  "hfov_deg": null,
+  "pose": {
+    "common_views": 7,
+    "scale": 9.490265470819999,
+    "center_rmse_pct": 1.7214963648171455,
+    "center_max_pct": 2.3097722209726537,
+    "center_per_view_pct": [
+      1.556854044452966,
+      2.1571942391313117,
+      1.003479685671929,
+      1.051533055050833,
+      1.4735527147140735,
+      2.3097722209726537,
+      2.012080534233338
+    ],
+    "rotation_mean_deg": 3.7613933670580795,
+    "rotation_max_deg": 4.39300670460555,
+    "rpe_rot_mean_deg": 1.0631347376850753,
+    "rpe_rot_max_deg": 2.4292244171865542,
+    "rpe_dir_mean_deg": 1.3250569086656079,
+    "rpe_dir_max_deg": 2.490734304327121
+  },
+  "cloud": {
+    "ref_to_result_median_pct": 0.16783651626778015,
+    "ref_to_result_p90_pct": 0.6860163702677722,
+    "ref_inlier_1pct": 92.76532137518684,
+    "ref_inlier_2pct": 94.46935724962631
+  }
+}

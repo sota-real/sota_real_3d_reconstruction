@@ -1,0 +1,68 @@
+[project]
+name = "sota_real_3d_reconstruction"
+version = "0.3.0"
+description = "sota_real 系列 · 3D 重建方向：相机标定与三维重建长期实验台（图像 → 标定 → 位姿 → 点云 → 稠密表面）"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "hrzn" }]
+dependencies = [
+    "numpy>=1.26",
+    "pillow>=10",
+    "scipy>=1.11",
+    "pydantic>=2.7",
+    "open3d>=0.19",
+    "trimesh>=4",
+]
+
+[project.optional-dependencies]
+# VGGT-Omega 前馈重建（上游仓库以 git 依赖形式引入，见 [tool.uv.sources]）
+vggt = [
+    "torch>=2.6",
+    "torchvision>=0.21",
+    "einops",
+    "safetensors",
+    "opencv-python",
+    "vggt-omega",
+]
+# COLMAP 增量式 SfM（pip 轮子不含 CUDA，稀疏重建足够）
+colmap = ["pycolmap>=3.10"]
+# MeshLab 2025.7 官方绑定：Screened Poisson / RIMLS
+meshlab = ["pymeshlab>=2025.7"]
+# 权重下载（魔搭优先）
+download = ["modelscope", "huggingface_hub"]
+all = ["sota_real_3d_reconstruction[vggt,colmap,meshlab,download]"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+sota-real-3d-reconstruction = "sota_real_3d_reconstruction.cli.main:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["sota_real_3d_reconstruction*"]
+
+# ---------------------------------------------------------------- uv
+[tool.uv.sources]
+vggt-omega = { git = "https://github.com/facebookresearch/vggt-omega.git" }
+# 离线 / 内网环境可改为本地 clone：
+#   vggt-omega = { path = "third_party/vggt-omega", editable = true }
+torch = [{ index = "pytorch-cu128" }]
+torchvision = [{ index = "pytorch-cu128" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

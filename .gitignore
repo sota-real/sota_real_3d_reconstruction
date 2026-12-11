@@ -221,3 +221,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ===== 本项目特定 =====
+# 数据：最小评测集 data/images（14 张）随仓库提交
+# images_lite 由 scripts/make_lite.py 从 data/images 派生，避免重复入库
+data/images_lite/
+
+# 运行产物：保留生成的图片，GLB / npz / 缓存等大文件仍忽略
+outputs/**
+!outputs/**/
+!outputs/**/*.png
+!outputs/.gitkeep
+
+# 权重与第三方代码不入库（scripts/download_weights.sh 负责下载）
+weights/*
+!weights/.gitkeep
+third_party/
+
+# 本地环境与缓存
+.uv/
+*.tmp
+
+# macOS
+.DS_Store
