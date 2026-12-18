@@ -17,6 +17,10 @@ import numpy as np
 
 from sota_real_3d_reconstruction.surface.common import clean_mesh, recolor_mesh
 
+METHOD = "nksr"
+DISPLAY_NAME = "NKSR"
+CONFIG = {"voxel": 0.0, "detail": 2.0, "normal_radius": 0.03}
+
 
 def normalize(points: np.ndarray) -> tuple[np.ndarray, float]:
     """NKSR 在 [-1,1] 量级上工作最稳；返回 (center, scale) 以便反算。"""
@@ -68,3 +72,8 @@ def nksr_mesh(
     mesh = o3d.geometry.TriangleMesh(o3d.utility.Vector3dVector(V), o3d.utility.Vector3iVector(F))
     recolor_mesh(clean_mesh(mesh), points, colors)
     return mesh, t_sdf + t_mc, {"sdf_s": t_sdf, "mc_s": t_mc}
+
+
+def run(points: np.ndarray, colors: np.ndarray | None = None, **kwargs) -> tuple:
+    """注册表统一入口：默认参数等同 :func:`nksr_mesh`（返回 ``(mesh, seconds, info)``）。"""
+    return nksr_mesh(points, colors=colors, **kwargs)

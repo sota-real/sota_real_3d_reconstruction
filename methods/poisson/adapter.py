@@ -13,6 +13,15 @@ from sota_real_3d_reconstruction.geometry import bbox_diag
 from sota_real_3d_reconstruction.surface.common import clean_mesh, recolor_mesh
 from sota_real_3d_reconstruction.types import ReconstructionResult, camera_centers
 
+METHOD = "poisson"
+DISPLAY_NAME = "Open3D Poisson"
+CONFIG = {
+    "poisson_depth": 9,
+    "density_quantile": 0.02,
+    "normal_radius_factor": 0.05,
+    "keep_largest_component": True,
+}
+
 
 def poisson_mesh(
     result: ReconstructionResult,
@@ -83,3 +92,8 @@ def optimized_poisson_mesh(result: ReconstructionResult, max_triangles: int = 18
         mesh = mesh.simplify_quadric_decimation(max_triangles)
         recolor_mesh(mesh, result.points, result.colors)
     return clean_mesh(mesh)
+
+
+def run(result: ReconstructionResult, **kwargs):
+    """注册表统一入口：默认参数等同 :func:`poisson_mesh`。"""
+    return poisson_mesh(result, **kwargs)

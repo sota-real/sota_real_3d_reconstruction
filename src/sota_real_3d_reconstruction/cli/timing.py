@@ -6,7 +6,7 @@ import argparse
 
 from sota_real_3d_reconstruction.eval.timing import as_table, benchmark_vggt
 from sota_real_3d_reconstruction.io import save_json
-from sota_real_3d_reconstruction.paths import OUTPUT_DIR, VGGT_CHECKPOINT
+from sota_real_3d_reconstruction.paths import VGGT_CHECKPOINT, method_outputs_dir
 
 
 def add_parser(sub) -> None:
@@ -15,7 +15,7 @@ def add_parser(sub) -> None:
     p.add_argument("--checkpoint", default=str(VGGT_CHECKPOINT))
     p.add_argument("--sets", default="images,images_lite")
     p.add_argument("--repeats", type=int, default=3, help="取最小值")
-    p.add_argument("--json", default=None, help="结果输出路径（默认 outputs/timing_vggt.json）")
+    p.add_argument("--json", default=None, help="结果输出路径（默认 methods/vggt_omega/outputs/timing_vggt.json）")
     p.set_defaults(func=run)
 
 
@@ -23,4 +23,4 @@ def run(args) -> None:
     sets = tuple(s.strip() for s in args.sets.split(",") if s.strip())
     summary = benchmark_vggt(args.checkpoint, args.device, sets, repeats=args.repeats)
     print("\n" + as_table(summary))
-    save_json(summary, args.json or OUTPUT_DIR / "timing_vggt.json")
+    save_json(summary, args.json or method_outputs_dir("vggt_omega") / "timing_vggt.json")

@@ -46,7 +46,7 @@
 
 ### 1.2 评估口径
 
-没有激光/标定真值，采用 **14 张 COLMAP 重建作为伪参考**（14/14 注册，平均重投影误差 0.573 px）。所有方法先转换为统一的 `recon_lab.types.CameraView` / `ReconstructionResult`，再用同一套 `pose_metrics` 计算：
+没有激光/标定真值，采用 **14 张 COLMAP 重建作为伪参考**（14/14 注册，平均重投影误差 0.573 px）。所有方法先转换为统一的 `sota_real_3d_reconstruction.types.CameraView` / `ReconstructionResult`，再用同一套 `pose_metrics` 计算：
 
 | 指标 | 定义 | 为什么用它 |
 |---|---|---|
@@ -138,8 +138,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_images_vggt_points.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_images_colmap_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_images_vggt_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_images_colmap_points.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(a) VGGT-Omega：323,806 彩色点 + 14 视锥</td>
@@ -151,8 +151,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_zipmap_images_points_gpu.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_gluemap_images_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_zipmap_images_points_gpu.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_gluemap_images_points.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(c) ZipMap：2.54M 点，4.8 s</td>
@@ -164,8 +164,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_images_lite_vggt_points.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_abot_images_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_images_lite_vggt_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_abot_images_points.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(e) 7 张 VGGT-Omega：363,419 点</td>
@@ -255,7 +255,7 @@ colmap stereo_fusion --workspace_path colmap_dense --workspace_format COLMAP \
 | Open3D VoxelBlockGrid | 0.20 Tensor API | 深度置信度过滤 | 稀疏块 TSDF + MC | 新版实现，内存/速度更优 |
 | NKSR | NVIDIA 神经核 | 神经隐式 | 需 torch 2.0 + cu118 | 见 §4.4 |
 
-PyMeshLab 管线（`src/recon_lab/surface/meshlab.py::mlab_poisson`）：
+PyMeshLab 管线（`methods/meshlab/adapter.py::mlab_poisson`）：
 
 ```
 统计离群点去除（k=32，阈值 0.8）
@@ -333,7 +333,7 @@ NKSR 的预编译 wheel 只提供 `torch 2.0.0+cu118`，与本项目主环境（
 
 ```bash
 # 独立环境 .venv-nksr 内运行（不走 sota-real-3d-reconstruction 入口）
-PYTHONPATH=src .venv-nksr/bin/python scripts/run_nksr.py --set images_lite
+PYTHONPATH=src .venv-nksr/bin/python methods/nksr/scripts/run_nksr.py --set images_lite
 ```
 
 <!-- NKSR_RESULT -->
@@ -344,8 +344,8 @@ PYTHONPATH=src .venv-nksr/bin/python scripts/run_nksr.py --set images_lite
 - 因此本轮没有 NKSR 数字。内网/公网可达该 S3 的机器可直接执行：
 
 ```bash
-PYTHONPATH=src .venv-nksr/bin/python scripts/run_nksr.py --set images_lite
-PYTHONPATH=src .venv-nksr/bin/python scripts/run_nksr.py --set images
+PYTHONPATH=src .venv-nksr/bin/python methods/nksr/scripts/run_nksr.py --set images_lite
+PYTHONPATH=src .venv-nksr/bin/python methods/nksr/scripts/run_nksr.py --set images
 ```
 
 **替代的 2026 大模型路线**（如需在本机继续加测，按可行性排序）：
@@ -357,11 +357,11 @@ PYTHONPATH=src .venv-nksr/bin/python scripts/run_nksr.py --set images
 | MapAnything | VGGT-Omega 系多任务重建（2025） | HF | 未尝试 |
 | NKSR / NoKSR | 神经表面重建 | S3 / GitHub | 本轮受网络限制 |
 
-**DA3 本机状态**：独立环境已建好（复用主环境 torch 2.15，`depth_anything_3` 可导入），适配器 `recon_lab/baselines/da3.py` 已写好（环境见 [baselines.md](../baselines.md#da3)）。唯一卡点是 1.64 GB 权重：hf-mirror 单连接实测约 1 MB/分钟，ModelScope 无该模型镜像。权重到位后一条命令即可补测：
+**DA3 本机状态**：独立环境已建好（复用主环境 torch 2.15，`depth_anything_3` 可导入），适配器 `methods/da3/adapter.py` 已写好（环境见 [baselines.md](../baselines.md#da3)）。唯一卡点是 1.64 GB 权重：hf-mirror 单连接实测约 1 MB/分钟，ModelScope 无该模型镜像。权重到位后一条命令即可补测：
 
 ```bash
 scripts/download_weights.sh da3                      # 或手动放到 weights/da3-large
-PYTHONPATH=src .venv-da3/bin/python -m recon_lab.cli.main baseline da3
+PYTHONPATH=src .venv-da3/bin/python -m sota_real_3d_reconstruction.cli.main baseline da3
 ```
 
 ### 4.5 每个方案的落地推荐
@@ -423,7 +423,7 @@ PYTHONPATH=src .venv-da3/bin/python -m recon_lab.cli.main baseline da3
 以下命令均在项目根目录执行，入口统一为 ``sota-real-3d-reconstruction``（安装见 [README](../../README.md)，第三方源码 / 权重见 [baselines.md](../baselines.md)）。
 
 ```bash
-export RECON_BENCH_WEIGHTS=<权重目录>          # scripts/download_weights.sh 的输出目录
+export SOTA_REAL_3D_RECONSTRUCTION_WEIGHTS=<权重目录>  # scripts/download_weights.sh 的输出目录
 
 # 0) 位姿 + 点云：VGGT-Omega（GPU）与 COLMAP（CPU）→ 重建缓存 + 指标（§2.1 的 VGGT-Omega / COLMAP 行）
 uv run sota-real-3d-reconstruction evaluate --device cuda --json outputs/metrics.json
@@ -452,7 +452,7 @@ uv run sota-real-3d-reconstruction surface roi --set images_lite --methods vbgl,
 uv run sota-real-3d-reconstruction surface full --sets images_lite,images --methods meshlab --mlab-trim 0.008
 
 # 5) 表面：NKSR（独立环境，本机未跑通）
-PYTHONPATH=src .venv-nksr/bin/python scripts/run_nksr.py --set images_lite
+PYTHONPATH=src .venv-nksr/bin/python methods/nksr/scripts/run_nksr.py --set images_lite
 
 # 6) 统一视觉对比（§5：同对齐、同配色、同虚拟相机）
 uv run sota-real-3d-reconstruction compare
@@ -480,17 +480,17 @@ colmap stereo_fusion --workspace_path colmap_dense --workspace_format COLMAP \
 | 相邻帧 RPE | 相邻帧相对旋转/基线方向误差 | 越小越好，对相似变换不变 |
 | 点→表面距离 | 点到网格最近距离 / 轨迹跨度 | 越小越好 |
 
-实现见 `src/recon_lab/metrics/pose.py`、`metrics/surface.py`；指标定义的单元测试见 `tests/test_metrics.py`。
+实现见 `src/sota_real_3d_reconstruction/metrics/pose.py`、`metrics/surface.py`；指标定义的单元测试见 `tests/test_metrics.py`。
 
 ## 附录 B　原始数据
 
-各方案的完整指标（JSON）固定在 [`docs/metrics/raw/`](../metrics/raw/)：
+各方案的完整指标（JSON）现分布在 `methods/<name>/results/`，共享汇总仍留在 [`docs/metrics/raw/`](../metrics/raw/)：
 
-- `abot_metrics_gpu.json` / `abot_metrics_cpu.json`（ABot）
-- `zipmap_metrics_gpu.json`（ZipMap）
-- `gluemap_metrics_images.json` / `gluemap_metrics_images_lite.json`（GLUEMAP）
-- `metrics.json` / `analysis.json` / `final_metrics.json`（VGGT-Omega vs COLMAP）
-- `new_surface_metrics.json`（VoxelBlockGrid / RIMLS）
+- `methods/abot/results/abot_metrics_gpu.json` / `abot_metrics_cpu.json`（ABot）
+- `methods/zipmap/results/zipmap_metrics_images_gpu.json`（ZipMap）
+- `methods/gluemap/results/gluemap_metrics_images.json` / `gluemap_metrics_images_lite.json`（GLUEMAP）
+- `docs/metrics/raw/metrics.json` / `analysis.json` / `final_metrics.json`（VGGT-Omega vs COLMAP）
+- `docs/metrics/raw/new_surface_metrics.json`（VoxelBlockGrid / RIMLS）
 
 VGGT-Omega / COLMAP 的统一 `ReconstructionResult` 缓存为 `outputs/cache/recon_cache.pkl`，由 `sota-real-3d-reconstruction evaluate` 生成（不入库）。
 

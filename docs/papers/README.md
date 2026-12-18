@@ -11,12 +11,12 @@
 
 | 方案 | 论文 |
 |---|---|
-| VGGT-Omega / VGGT | [../methods/vggt_omega/paper/](../methods/vggt_omega/paper/) |
-| ZipMap | [../methods/zipmap/paper/](../methods/zipmap/paper/) |
-| Any3R | [../methods/any3r/paper/](../methods/any3r/paper/) |
-| GLUEMAP | [../appendix/methods/gluemap/paper/](../appendix/methods/gluemap/paper/) |
-| ABot-Recon | [../appendix/methods/abot/paper/](../appendix/methods/abot/paper/) |
-| Depth Anything 3 | [../appendix/methods/da3/paper/](../appendix/methods/da3/paper/) |
-| NKSR | [../appendix/surface/nksr/paper/](../appendix/surface/nksr/paper/) |
+| VGGT-Omega / VGGT | [../../methods/vggt_omega/paper/](../../methods/vggt_omega/paper/) |
+| ZipMap | [../../methods/zipmap/paper/](../../methods/zipmap/paper/) |
+| Any3R | [../../methods/any3r/paper/](../../methods/any3r/paper/) |
+| GLUEMAP | [../../methods/gluemap/paper/](../../methods/gluemap/paper/) |
+| ABot-Recon | [../../methods/abot/paper/](../../methods/abot/paper/) |
+| Depth Anything 3 | [../../methods/da3/paper/](../../methods/da3/paper/) |
+| NKSR | [../../methods/nksr/paper/](../../methods/nksr/paper/) |
 
 引用条目见 [../references.md](../references.md) 与 [../references.bib](../references.bib)。

@@ -1,6 +1,6 @@
 """GLUEMAP：Global Structure-from-Motion Meets Feedforward Reconstruction（CVPR 2026）。
 
-论文：arXiv 2605.26103（docs/papers/GLUEMAP_2605.26103.pdf）
+论文：arXiv 2605.26103（paper/GLUEMAP_2605.26103.pdf）
 代码：https://github.com/colmap/gluemap（需独立环境：Ceres / pybind11 扩展 + 多个前馈 backbone）
 
 GLUEMAP 输出 COLMAP 稀疏模型（位姿 + SIFT 三角化点），因此这里**不重跑 GLUEMAP**，
@@ -14,14 +14,19 @@ from pathlib import Path
 
 import numpy as np
 
-from sota_real_3d_reconstruction.baselines._common import default_out_dir, prepare_sets, report_and_save
+from sota_real_3d_reconstruction.baselines_common import default_out_dir, prepare_sets, report_and_save
+from sota_real_3d_reconstruction.registry import load_adapter
 from sota_real_3d_reconstruction.types import CameraView, ReconstructionResult
 from sota_real_3d_reconstruction.viz.compose import depth_colors
 
+METHOD = "gluemap"
+DISPLAY_NAME = "GLUEMAP"
+CONFIG = {"sparse_reader": "pycolmap"}
+
 
 def _intrinsics_from_camera(cam) -> tuple[np.ndarray, np.ndarray]:
-    """COLMAP 相机 -> (3x3 内参, 畸变系数)。与 :func:`sota_real_3d_reconstruction.recon.colmap.reconstruct_with_colmap` 同一换算。"""
-    from sota_real_3d_reconstruction.recon.colmap import colmap_distortion
+    """COLMAP 相机 -> (3x3 内参, 畸变系数)。与 ``methods/colmap/adapter.py::reconstruct_with_colmap`` 同一换算。"""
+    colmap_distortion = load_adapter("colmap").colmap_distortion
 
     p = np.asarray(cam.params, dtype=np.float64)
     if cam.model.name in ("SIMPLE_PINHOLE", "SIMPLE_RADIAL", "RADIAL",
@@ -41,8 +46,6 @@ def load_sparse(sparse_dir: str | Path, image_dir: Path | None = None, contiguou
     ``contiguous_only`` 为真时按文件名排序后只保留与样例集连续匹配的那些视图（GLUEMAP 可能只用部分图像）。
     """
     import pycolmap
-
-    from sota_real_3d_reconstruction.recon.colmap import colmap_distortion  # noqa: F401  （文档用）
 
     rec = pycolmap.Reconstruction(str(sparse_dir))
     entries = []
@@ -85,7 +88,7 @@ def evaluate_gluemap(sparse_dir: str | Path, set_name: str, wall_seconds: float 
     from sota_real_3d_reconstruction.paths import DATA_DIR
 
     result = load_sparse(sparse_dir, image_dir=DATA_DIR / set_name)
-    out_dir = Path(out_dir) if out_dir else default_out_dir()
+    out_dir = Path(out_dir) if out_dir else default_out_dir("gluemap")
     seconds = wall_seconds if wall_seconds is not None else float("nan")
     metrics = report_and_save(result, set_name, seconds, out_dir, metrics_name="gluemap",
                               intrinsics=np.stack([v.intrinsics for v in result.views]))
@@ -98,5 +101,11 @@ def add_parser(sub) -> None:
     p.add_argument("--sparse", required=True, help="GLUEMAP 输出的 sparse/0 目录")
     p.add_argument("--set", required=True, choices=["images", "images_lite"])
     p.add_argument("--wall", type=float, default=None, help="端到端耗时（秒），写入指标 JSON")
-    p.add_argument("--out", default=None)
+    p.add_argument("--out", default=None, help="输出目录（默认 methods/gluemap/outputs）")
     p.set_defaults(func=lambda a: evaluate_gluemap(a.sparse, a.set, a.wall, a.out))
+
+
+def run(sparse_dir: str | Path, set_name: str, wall_seconds: float | None = None,
+        out_dir: Path | None = None) -> dict:
+    """注册表统一入口：等同 :func:`evaluate_gluemap`。"""
+    return evaluate_gluemap(sparse_dir, set_name, wall_seconds=wall_seconds, out_dir=out_dir)

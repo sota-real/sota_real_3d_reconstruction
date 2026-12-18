@@ -4,10 +4,11 @@
 NKSR 的 wheel 只支持 torch 2.0.0+cu118，与主环境 ABI 不兼容，因此不能走 ``sota-real-3d-reconstruction`` 入口，
 而是在独立的 Python 3.10 环境里直接运行本脚本（环境搭建见 docs/baselines.md）：
 
-    PYTHONPATH=src .venv-nksr/bin/python scripts/run_nksr.py --set images_lite [--voxel 0.01 | --detail 2.0]
+    PYTHONPATH=src .venv-nksr/bin/python methods/nksr/scripts/run_nksr.py --set images_lite [--voxel 0.01 | --detail 2.0]
 
 输入：重建缓存 ``outputs/cache/recon_cache.pkl`` 中该数据集的 VGGT-Omega 点云；
-输出：``outputs/surface_nksr_<set>.glb``、``outputs/report_assets/nksr_<set>_full.png``、``outputs/nksr_metrics_<set>.json``。
+输出（默认写 ``methods/nksr/outputs/``）：``surface_nksr_<set>.glb``、``report_assets/nksr_<set>_full.png``、
+``nksr_metrics_<set>.json``。
 """
 
 from __future__ import annotations
@@ -18,16 +19,16 @@ import sys
 import time
 from pathlib import Path
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT / "src"))
 
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from sota_real_3d_reconstruction.io import load_cache  # noqa: E402
-from sota_real_3d_reconstruction.paths import CACHE_FILE, OUTPUT_DIR  # noqa: E402
+from sota_real_3d_reconstruction.paths import CACHE_FILE, method_outputs_dir  # noqa: E402
 from sota_real_3d_reconstruction.recon.rgbd import unproject_all  # noqa: E402
-from sota_real_3d_reconstruction.surface.nksr import nksr_mesh  # noqa: E402
+from sota_real_3d_reconstruction.registry import load_adapter  # noqa: E402
 from sota_real_3d_reconstruction.viz.camera import oblique_camera  # noqa: E402
 from sota_real_3d_reconstruction.viz.open3d_viz import export_glb  # noqa: E402
 from sota_real_3d_reconstruction.viz.raster import render_mesh  # noqa: E402
@@ -40,9 +41,10 @@ def main() -> None:
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--voxel", type=float, default=0.0, help="体素边长（归一化坐标），0=按 detail 自动")
     ap.add_argument("--detail", type=float, default=2.0)
-    ap.add_argument("--out", default=str(OUTPUT_DIR))
+    ap.add_argument("--out", default=str(method_outputs_dir("nksr")))
     args = ap.parse_args()
 
+    nksr_mesh = load_adapter("nksr").nksr_mesh
     out = Path(args.out)
     (out / "report_assets").mkdir(parents=True, exist_ok=True)
     res = load_cache(args.cache)[args.set]["vggt"]

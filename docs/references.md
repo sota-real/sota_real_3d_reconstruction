@@ -12,21 +12,21 @@
 
 | 工作 | 年份 | 本基准中的角色 | PDF |
 |---|---|---|---|
-| **VGGT-Ω**（Wang et al.） | 2026 | 一次 forward 输出位姿 + 稠密深度；实测，本数据的**精度基准** | [VGGT-Omega_2605.15195.pdf](methods/vggt_omega/paper/VGGT-Omega_2605.15195.pdf) · [arXiv 2605.15195](https://arxiv.org/abs/2605.15195) · [代码](https://github.com/facebookresearch/vggt-omega) |
-| VGGT（Wang et al.） | 2025 | VGGT-Ω 的前身，背景 | [VGGT_2503.11651.pdf](methods/vggt_omega/paper/VGGT_2503.11651.pdf) · [arXiv 2503.11651](https://arxiv.org/abs/2503.11651) |
+| **VGGT-Ω**（Wang et al.） | 2026 | 一次 forward 输出位姿 + 稠密深度；实测，本数据的**精度基准** | [VGGT-Omega_2605.15195.pdf](../methods/vggt_omega/paper/VGGT-Omega_2605.15195.pdf) · [arXiv 2605.15195](https://arxiv.org/abs/2605.15195) · [代码](https://github.com/facebookresearch/vggt-omega) |
+| VGGT（Wang et al.） | 2025 | VGGT-Ω 的前身，背景 | [VGGT_2503.11651.pdf](../methods/vggt_omega/paper/VGGT_2503.11651.pdf) · [arXiv 2503.11651](https://arxiv.org/abs/2503.11651) |
 | MapAnything（Keetha et al.） | 2025 | 同系多任务重建，未测 | [MapAnything_2509.13414.pdf](papers/MapAnything_2509.13414.pdf) · [arXiv 2509.13414](https://arxiv.org/abs/2509.13414) |
 | π³（Wang et al.） | 2026 | GLUEMAP 的可选 backbone，背景 | [Pi3_2507.13347.pdf](papers/Pi3_2507.13347.pdf) · [arXiv 2507.13347](https://arxiv.org/abs/2507.13347) |
-| **Any3R**（Chen et al.） | 2026 | 任意中心相机（针孔 / 鱼眼 / 全景）；实测 | [Any3R_2610.36150.pdf](methods/any3r/paper/Any3R_2610.36150.pdf) · [arXiv 2610.36150](https://arxiv.org/abs/2610.36150) · [代码](https://github.com/Jingong-Chen/Any3R) · [权重](https://huggingface.co/Jingong/Any3R) |
-| **Depth Anything 3**（Lin et al.） | 2025 | 前馈深度 + 位姿，**未实测**（权重受限） | [DepthAnything3_2511.10647.pdf](appendix/methods/da3/paper/DepthAnything3_2511.10647.pdf) · [arXiv 2511.10647](https://arxiv.org/abs/2511.10647) |
+| **Any3R**（Chen et al.） | 2026 | 任意中心相机（针孔 / 鱼眼 / 全景）；实测 | [Any3R_2610.36150.pdf](../methods/any3r/paper/Any3R_2610.36150.pdf) · [arXiv 2610.36150](https://arxiv.org/abs/2610.36150) · [代码](https://github.com/Jingong-Chen/Any3R) · [权重](https://huggingface.co/Jingong/Any3R) |
+| **Depth Anything 3**（Lin et al.） | 2025 | 前馈深度 + 位姿，**未实测**（权重受限） | [DepthAnything3_2511.10647.pdf](../methods/da3/paper/DepthAnything3_2511.10647.pdf) · [arXiv 2511.10647](https://arxiv.org/abs/2511.10647) |
 
 ## 环节一 / 二：相机位姿与点云
 
 | 工作 | 年份 | 本基准中的角色 | 链接 |
 |---|---|---|---|
 | COLMAP（Schönberger & Frahm; Schönberger et al.） | 2016 / 2017 | 增量式 SfM，**14 张重建作为伪参考**；实测 | [论文](https://demuc.de/papers/schoenberger2016sfm.pdf) · [代码](https://colmap.github.io/) |
-| **ZipMap**（Jin et al.） | CVPR 2026 | 线性时间状态化重建 + TTT；实测 | [ZipMap_2603.04385.pdf](methods/zipmap/paper/ZipMap_2603.04385.pdf) · [arXiv 2603.04385](https://arxiv.org/abs/2603.04385) · [代码](https://github.com/Haian-Jin/ZipMap) |
-| **GLUEMAP**（Pan et al.） | CVPR 2026 | 全局 SfM × 前馈 backbone；实测（coarse_only） | [GLUEMAP_2605.26103.pdf](appendix/methods/gluemap/paper/GLUEMAP_2605.26103.pdf) · [arXiv 2605.26103](https://arxiv.org/abs/2605.26103) · [代码](https://github.com/colmap/gluemap) |
-| **ABot-Recon**（AMap CV Lab） | 2026 | 12 帧局部窗口流式重建；实测 | [ABot-Recon_TechReport.pdf](appendix/methods/abot/paper/ABot-Recon_TechReport.pdf) · [代码](https://github.com/amap-cvlab/ABot-Recon) · [ModelScope](https://modelscope.cn/models/amap_cvlab/ABot-Recon) |
+| **ZipMap**（Jin et al.） | CVPR 2026 | 线性时间状态化重建 + TTT；实测 | [ZipMap_2603.04385.pdf](../methods/zipmap/paper/ZipMap_2603.04385.pdf) · [arXiv 2603.04385](https://arxiv.org/abs/2603.04385) · [代码](https://github.com/Haian-Jin/ZipMap) |
+| **GLUEMAP**（Pan et al.） | CVPR 2026 | 全局 SfM × 前馈 backbone；实测（coarse_only） | [GLUEMAP_2605.26103.pdf](../methods/gluemap/paper/GLUEMAP_2605.26103.pdf) · [arXiv 2605.26103](https://arxiv.org/abs/2605.26103) · [代码](https://github.com/colmap/gluemap) |
+| **ABot-Recon**（AMap CV Lab） | 2026 | 12 帧局部窗口流式重建；实测 | [ABot-Recon_TechReport.pdf](../methods/abot/paper/ABot-Recon_TechReport.pdf) · [代码](https://github.com/amap-cvlab/ABot-Recon) · [ModelScope](https://modelscope.cn/models/amap_cvlab/ABot-Recon) |
 
 ## 环节三：表面重建
 
@@ -37,7 +37,7 @@
 | TSDF / Volumetric fusion（Curless & Levoy） | 1996 | Open3D TSDF 的原理，实测 | — |
 | MeshLab（Cignoni et al.） | 2008 | PyMeshLab 的后端，实测 | [meshlab.net](https://www.meshlab.net/) |
 | RIMLS（Oztireli et al.） | 2009 | 隐式 MLS，实测后**弃用** | — |
-| Neural Kernel Surface Reconstruction（Huang et al.） | SIGGRAPH 2023 | 神经隐式，**未实测** | [NKSR_2305.19590.pdf](appendix/surface/nksr/paper/NKSR_2305.19590.pdf) · [arXiv 2305.19590](https://arxiv.org/abs/2305.19590) · [代码](https://github.com/nv-tlabs/nksr) |
+| Neural Kernel Surface Reconstruction（Huang et al.） | SIGGRAPH 2023 | 神经隐式，**未实测** | [NKSR_2305.19590.pdf](../methods/nksr/paper/NKSR_2305.19590.pdf) · [arXiv 2305.19590](https://arxiv.org/abs/2305.19590) · [代码](https://github.com/nv-tlabs/nksr) |
 | Open3D（Zhou et al.） | 2018 | 渲染 / TSDF / Poisson 实现 | [arXiv 1801.09847](https://arxiv.org/abs/1801.09847) · [open3d.org](http://www.open3d.org/) |
 
 ## 三维重建（表面 / 网格）候选（2026-12 调研，均未实测）

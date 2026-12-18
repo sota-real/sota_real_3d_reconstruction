@@ -56,6 +56,15 @@ data/<set>/*.JPG
 sota_real_3d_reconstruction/
 ├── README.md                 # 汇总报告（先看这个）
 ├── AGENTS.md                 # 维护手册 / 评测契约 / 候选队列
+├── methods/<name>/           # 每个方案一个自包含文件夹（主榜与附录统一在这里）
+│   ├── method.json           # 元数据：name / display_name / stage / status / license
+│   ├── adapter.py            # 适配器（统一 run(...) 接口）
+│   ├── README.md             # 方法、实测、优缺点、适用、复现
+│   ├── paper/                # 论文 PDF、出处与上游 README 原文（UPSTREAM.md）
+│   ├── results/              # 该方案的指标 JSON（metrics.json + 原始分项）
+│   ├── data/                 # 输入与产物路径说明
+│   ├── scripts/              # 方案专属脚本（如有）
+│   └── outputs/              # 运行产物（gitignore）
 ├── docs/
 │   ├── overview.md           # 本页：项目概况
 │   ├── io_contract.md        # 输入 / 输出 / 坐标约定 / 产物路径
@@ -63,27 +72,21 @@ sota_real_3d_reconstruction/
 │   ├── calibration.md        # 标定环节对比
 │   ├── baselines.md          # 接入新方案的依赖与环境
 │   ├── references.md/.bib    # 引用
-│   ├── methods/<name>/       # 进主榜的位姿 / 点云方案
-│   │   ├── README.md         # 方法、实测、优缺点、适用、复现
-│   │   ├── paper/            # 论文 PDF 与出处
-│   │   ├── results/          # 该方案的指标 JSON
-│   │   └── data/             # 输入与产物路径说明
-│   ├── surface/<name>/       # 进主榜的表面方案（同结构）
-│   ├── appendix/             # 落选 / 未实测方案（同结构）
-│   ├── upstream/             # 各项目官方 README 原文
+│   ├── appendix/             # 落选 / 未实测方案索引
+│   ├── upstream/             # 上游 README 原文索引（原文随方案在 methods/<name>/paper/UPSTREAM.md）
 │   ├── figures/              # 共享汇总图（data / pose / cloud / surface）
-│   ├── metrics/raw/          # 跨方案共享指标 JSON
+│   ├── metrics/raw/          # 跨方案共享指标 JSON + summary.json
 │   ├── papers/               # 未归属单一方案的背景论文
 │   └── archive/              # 历史版本报告
 ├── data/images/              # 固定评测数据（14 张，入库；lite 抽帧生成）
-├── src/sota_real_3d_reconstruction/
+├── src/sota_real_3d_reconstruction/  # 共享代码（paths / registry / metrics / viz / cli）
 ├── tests/
-├── scripts/
-└── outputs/  weights/  third_party/   # 运行产物 / 权重 / 第三方源码（不入库）
+├── scripts/                  # 共享脚本（make_lite / download_weights）
+└── outputs/  weights/  third_party/   # 共享运行产物 / 权重 / 第三方源码（不入库）
 ```
 
-每个方案文件夹固定为 `README.md + paper/ + results/ + data/` 四部分：
-**论文、中间结果（指标 JSON）、数据（输入与产物说明）** 都在同一处，便于 AI 直接接手分析。
+每个方案文件夹自包含 `method.json + adapter.py + README.md + paper/ + results/ + data/`：
+**论文、中间结果（指标 JSON）、数据（输入与产物说明）、代码**都在同一处，新增 / 删除方案只需增删 `methods/<name>/`，便于 AI 直接接手分析。
 
 ## 7 复现入口
 
@@ -108,7 +111,7 @@ uv run python -m pytest tests -q
 |---|---|
 | 当前哪个方案最好、各环节怎么选 | [../README.md](../README.md) |
 | 输入 / 输出 / 坐标约定 / 产物路径 | [io_contract.md](io_contract.md) |
-| 某个进榜方案的做法、实测、局限 | [methods/](methods/) · [surface/](surface/) |
+| 某个方案的做法、实测、局限 | [../methods/](../methods/) |
 | 落选 / 未实测方案 | [appendix/](appendix/) |
 | 上游项目官方 README 原文 | [upstream/](upstream/) |
 | 怎么继续找更好的方案（交给 AI） | [../AGENTS.md](../AGENTS.md) |
@@ -117,4 +120,4 @@ uv run python -m pytest tests -q
 ## 9 许可
 
 本项目代码 MIT（[../LICENSE](../LICENSE)）。第三方代码与权重遵循各自许可（Any3R 权重为 FAIR Noncommercial）；
-`docs/**/paper` 论文 PDF 版权归原作者 / 出版方。
+`methods/*/paper/` 论文 PDF 版权归原作者 / 出版方。

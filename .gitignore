@@ -227,7 +227,11 @@ __marimo__/
 # images_lite 由 scripts/make_lite.py 从 data/images 派生，避免重复入库
 data/images_lite/
 
-# 运行产物：保留生成的图片，GLB / npz / 缓存等大文件仍忽略
+# 每个方案自己的运行产物与权重（方案目录自包含，各自忽略）
+methods/*/outputs/
+methods/*/weights/
+
+# 共享运行产物：保留生成的图片，GLB / npz / 缓存等大文件仍忽略
 outputs/**
 !outputs/**/
 !outputs/**/*.png

@@ -7,7 +7,7 @@
 | 论文 | Revisiting Local Context for Long-Horizon Streaming 3D Reconstruction（技术报告，2026）· [PDF](paper/ABot-Recon_TechReport.pdf) |
 | 代码 | <https://github.com/amap-cvlab/ABot-Recon>（clone 到 `third_party/abot-recon`） |
 | 权重 | ModelScope `amap_cvlab/ABot-Recon`（`abot_recon.safetensors` 3.8 GB） |
-| 适配器 | `src/sota_real_3d_reconstruction/baselines/abot.py` |
+| 适配器 | `methods/abot/adapter.py` |
 | 输入 | 多视图 RGB；不需要内参 / 位姿 |
 | 输出 | 位姿 · 点云（无 RGB）；**不输出内参** |
 
@@ -26,7 +26,7 @@
 
 两次重复运行结果一致（29.10% / 5.91%），说明这是稳定行为而不是随机失败。
 
-![ABot 点云与视锥（14 张）](../../../figures/cloud/final_abot_images_points.png)
+![ABot 点云与视锥（14 张）](../../docs/figures/cloud/final_abot_images_points.png)
 
 *14 张：关掉 loop closure 后整段漂移，对齐到参考坐标系后点云塌缩成一团。*
 

@@ -26,7 +26,7 @@
 1. **前馈模型的内参可以直接用**：VGGT-Omega 与 BA 标定只差 0.25%（≈ 8.6 px 焦距，视场差 0.14°），对本项目的重投影 / 表面重建没有可见影响。
 2. **Any3R 对标定输入不敏感**：完全没有标定、只猜一个 84° 水平视场时，焦距误差 0.69%，位姿指标几乎不变（5.12% → 5.08%）。
    这意味着在「没有 EXIF、没有标定板」的现场采集里，Any3R 可以零配置启动。
-3. **GLUEMAP 的内参最不可靠**（−4.8%，见 [appendix/methods/gluemap/README.md](appendix/methods/gluemap/README.md)），因为它把内参作为优化变量并受网络输入分辨率影响；用它出表面时需要先重标定。
+3. **GLUEMAP 的内参最不可靠**（−4.8%，见 [../methods/gluemap/README.md](../methods/gluemap/README.md)），因为它把内参作为优化变量并受网络输入分辨率影响；用它出表面时需要先重标定。
 4. **本数据是轻畸变针孔**（k₁ ≈ 0.0014）：所有前馈模型都假设针孔，误差可忽略；换成鱼眼必须改用 Any3R，或先做去畸变再送给其他模型。
 
 ## 用法
@@ -37,10 +37,10 @@ uv run sota-real-3d-reconstruction calibration
 
 # 2) 重新跑 14 张 COLMAP 以取得完整相机模型（含畸变），并导出 Any3R 的 cameras.json
 uv run sota-real-3d-reconstruction calibration --export-any3r --refresh-colmap
-#    -> outputs/colmap_cameras.json
+#    -> methods/colmap/outputs/colmap_cameras.json
 
 # 3) 用标定跑 Any3R；或不给标定、只猜视场
-uv run sota-real-3d-reconstruction baseline any3r --camera colmap --calib outputs/colmap_cameras.json
+uv run sota-real-3d-reconstruction baseline any3r --camera colmap --calib methods/colmap/outputs/colmap_cameras.json
 uv run sota-real-3d-reconstruction baseline any3r --camera fov --hfov 84
 ```
 

@@ -16,12 +16,15 @@ from typing import Sequence
 import numpy as np
 
 from sota_real_3d_reconstruction.geometry import canonicalize
-from sota_real_3d_reconstruction.recon.vggt_omega import _validate_images
+from sota_real_3d_reconstruction.registry import load_adapter
 from sota_real_3d_reconstruction.types import CameraView, ReconstructionResult
 
+METHOD = "colmap"
+DISPLAY_NAME = "COLMAP"
 # 样例场景接近平面（俯拍树冠），必须放宽平面场景限制
 COLMAP_MAX_H_INLIER_RATIO = 0.95
 COLMAP_INIT_MIN_TRI_ANGLE = 4.0
+CONFIG = {"max_h_inlier_ratio": COLMAP_MAX_H_INLIER_RATIO, "init_min_tri_angle": COLMAP_INIT_MIN_TRI_ANGLE}
 
 # fx, fy 分开的模型，前 4 个参数是 fx, fy, cx, cy；其余模型前 3 个是 f, cx, cy
 _FX_FY_MODELS = ("PINHOLE", "OPENCV", "FULL_OPENCV", "OPENCV_FISHEYE")
@@ -47,7 +50,7 @@ def reconstruct_with_colmap(
     except ImportError as exc:  # pragma: no cover
         raise ImportError("需要 pycolmap：uv sync --extra colmap") from exc
 
-    paths = _validate_images(image_paths)
+    paths = load_adapter("vggt_omega")._validate_images(image_paths)
     temp_dir = None
     if workspace is None:
         temp_dir = tempfile.TemporaryDirectory(prefix="colmap_scene_")
@@ -139,3 +142,11 @@ def reconstruct_with_colmap(
     if temp_dir is not None:
         temp_dir.cleanup()
     return result
+
+
+def run(
+    image_paths: Sequence[str | os.PathLike],
+    workspace: str | os.PathLike | None = None,
+) -> ReconstructionResult:
+    """注册表统一入口：等同 :func:`reconstruct_with_colmap`。"""
+    return reconstruct_with_colmap(image_paths, workspace=workspace)

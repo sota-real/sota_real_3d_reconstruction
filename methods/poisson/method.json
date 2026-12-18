@@ -1,0 +1,9 @@
+{
+  "name": "poisson",
+  "display_name": "Open3D Poisson",
+  "stage": "surface",
+  "status": "leaderboard",
+  "license": "MIT（Open3D）",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

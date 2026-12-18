@@ -5,6 +5,6 @@
 | 14 张 | 关 | 29.10% | 71.02° | 1,233,464 | 4.7 s |
 | 7 张 | 关 | 5.91% | 2.17° | 672,002 | 2.5 s |
 
-原始指标：本目录 `abot_metrics.json`、`abot_metrics_cpu.json`、`abot_metrics_gpu.json`。
+汇总归档：[metrics.json](metrics.json)（`report` 的输入，即 `abot_metrics_gpu.json`）。原始指标：本目录 `abot_metrics.json`、`abot_metrics_cpu.json`、`abot_metrics_gpu.json`。
 
-图见 [docs/figures](../../../../figures/)。
+图见 [docs/figures](../../../docs/figures/)。

@@ -32,7 +32,7 @@ export SOTA_REAL_3D_RECONSTRUCTION_ABOT_RECON_DIR=/home/hrzn/D/a_project/sota-re
 - **PyPI / uv**：默认源可用，建议 `export UV_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`。
 - **PyTorch cu118**：官方源 / 清华 / 阿里不可用；交大镜像 `https://s3.jcloud.sjtu.edu.cn/.../pytorch-wheels/cu118` 可用。
 - **NKSR wheel**：`nksr.s3.ap-northeast-1.amazonaws.com` 超时。
-- **arXiv**：可达（各方案 `paper/` 与 `docs/papers/` 共 10 篇 PDF）。
+- **arXiv**：可达（各方案 `methods/<name>/paper/` 与 `docs/papers/` 共 10 篇 PDF）。
 
 ## 硬件
 

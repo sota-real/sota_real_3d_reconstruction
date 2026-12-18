@@ -1,0 +1,9 @@
+{
+  "name": "da3",
+  "display_name": "Depth Anything 3",
+  "stage": "recon",
+  "status": "appendix",
+  "license": "Apache-2.0",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

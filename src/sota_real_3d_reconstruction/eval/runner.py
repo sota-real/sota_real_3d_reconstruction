@@ -21,7 +21,7 @@ def build_cache(set_names=SET_NAMES, methods=("vggt", "colmap"), device: str = "
                 checkpoint=VGGT_CHECKPOINT, cache_file: Path | None = None,
                 colmap_workspace: bool = False) -> dict:
     """跑 VGGT-Omega / COLMAP 并写入缓存（耗时端到端，含预处理，仅作参考，不是报告主表口径）。"""
-    from sota_real_3d_reconstruction.recon import reconstruct_with_colmap, reconstruct_with_vggt
+    from sota_real_3d_reconstruction.registry import load_adapter
 
     cache_file = Path(cache_file) if cache_file else CACHE_FILE
     cache = load_cache(cache_file) if cache_file.is_file() else {}
@@ -34,9 +34,10 @@ def build_cache(set_names=SET_NAMES, methods=("vggt", "colmap"), device: str = "
                 continue
             t0 = time.perf_counter()
             if method == "vggt":
-                bucket[method] = reconstruct_with_vggt(paths, checkpoint=checkpoint, device=device)
+                bucket[method] = load_adapter("vggt_omega").reconstruct_with_vggt(
+                    paths, checkpoint=checkpoint, device=device)
             elif method == "colmap":
-                bucket[method] = reconstruct_with_colmap(paths)
+                bucket[method] = load_adapter("colmap").reconstruct_with_colmap(paths)
             else:
                 raise ValueError(f"缓存只支持 vggt/colmap，基线方案请用 sota-real-3d-reconstruction baseline：{method}")
             bucket[f"{method}_time"] = time.perf_counter() - t0
@@ -88,8 +89,11 @@ def stability_check(cache: dict, set_name: str = "images_lite", runs: int = 3, d
     """重复运行验证稳定性：COLMAP 少帧时偶发退化；VGGT-Omega 输出确定。"""
     from sota_real_3d_reconstruction.geometry import trajectory_span
     from sota_real_3d_reconstruction.metrics.pose import pose_metrics
-    from sota_real_3d_reconstruction.recon import reconstruct_with_colmap, reconstruct_with_vggt
+    from sota_real_3d_reconstruction.registry import load_adapter
     from sota_real_3d_reconstruction.types import camera_centers
+
+    reconstruct_with_colmap = load_adapter("colmap").reconstruct_with_colmap
+    reconstruct_with_vggt = load_adapter("vggt_omega").reconstruct_with_vggt
 
     ref = cache["images"]["colmap"]
     ref_index = reference_index(ref)

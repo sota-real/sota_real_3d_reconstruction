@@ -1,6 +1,6 @@
 """ZipMap：Linear-Time Stateful 3D Reconstruction via Test-Time Training（CVPR 2026）。
 
-论文：arXiv 2603.04385（docs/papers/ZipMap_2603.04385.pdf）
+论文：arXiv 2603.04385（paper/ZipMap_2603.04385.pdf）
 代码：https://github.com/Haian-Jin/ZipMap（clone 到 third_party/zipmap，不安装，直接 import）
 权重：``checkpoint_aff_inv.pt``（5.47 GB，HuggingFace coast01/ZipMap）
 
@@ -16,12 +16,14 @@ from pathlib import Path
 
 import numpy as np
 
-from sota_real_3d_reconstruction.baselines._common import (
+from sota_real_3d_reconstruction.baselines_common import (
     Timer, add_code_to_path, default_out_dir, prepare_sets, report_and_save, weights_path,
 )
 from sota_real_3d_reconstruction.types import CameraView, ReconstructionResult
 from sota_real_3d_reconstruction.viz.compose import depth_colors
 
+METHOD = "zipmap"
+DISPLAY_NAME = "ZipMap"
 CONFIG = {
     "img_size": 518, "patch_size": 14, "embed_dim": 1024,
     "enable_camera": True, "enable_local_point": True, "enable_depth": True,
@@ -100,7 +102,7 @@ def run_zipmap(set_name: str = "all", device: str = "cuda", frames: int = 0, tag
     add_code_to_path("zipmap")
     from zipmap.utils.load_fn import load_and_preprocess_images
 
-    out_dir = Path(out_dir) if out_dir else default_out_dir()
+    out_dir = Path(out_dir) if out_dir else default_out_dir("zipmap")
     t0 = time.perf_counter()
     model = load_model(device)
     print(f"load {time.perf_counter() - t0:.1f}s")
@@ -130,5 +132,10 @@ def add_parser(sub) -> None:
     p.add_argument("--device", default="cuda")
     p.add_argument("--frames", type=int, default=0, help="仅跑前 N 帧做冒烟测试")
     p.add_argument("--tag", default="", help="输出文件后缀，如 gpu")
-    p.add_argument("--out", default=None, help="输出目录（默认 outputs/report_assets）")
+    p.add_argument("--out", default=None, help="输出目录（默认 methods/zipmap/outputs）")
     p.set_defaults(func=lambda a: run_zipmap(a.set, a.device, a.frames, a.tag, a.out))
+
+
+def run(**kwargs) -> dict:
+    """注册表统一入口：等同 :func:`run_zipmap`。"""
+    return run_zipmap(**kwargs)

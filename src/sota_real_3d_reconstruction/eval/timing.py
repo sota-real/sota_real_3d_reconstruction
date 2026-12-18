@@ -42,7 +42,10 @@ def benchmark_vggt(checkpoint=None, device: str = "cuda", sets=("images", "image
     import torch
 
     from sota_real_3d_reconstruction.paths import VGGT_CHECKPOINT, sample_images
-    from sota_real_3d_reconstruction.recon.vggt_omega import load_vggt_model, preprocess_images
+    from sota_real_3d_reconstruction.registry import load_adapter
+
+    vggt = load_adapter("vggt_omega")
+    load_vggt_model, preprocess_images = vggt.load_vggt_model, vggt.preprocess_images
 
     t0 = time.perf_counter()
     model, dev = load_vggt_model(checkpoint or VGGT_CHECKPOINT, device)

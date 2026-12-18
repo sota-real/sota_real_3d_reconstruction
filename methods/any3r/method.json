@@ -1,0 +1,9 @@
+{
+  "name": "any3r",
+  "display_name": "Any3R",
+  "stage": "recon",
+  "status": "leaderboard",
+  "license": "代码 MIT；权重 FAIR Noncommercial",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

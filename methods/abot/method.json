@@ -1,0 +1,9 @@
+{
+  "name": "abot",
+  "display_name": "ABot-Recon",
+  "stage": "recon",
+  "status": "appendix",
+  "license": "代码 Apache-2.0；权重见上游 MODEL_LICENSE",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

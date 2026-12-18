@@ -22,7 +22,7 @@
 | 稠密表面（速度） | **Open3D TSDF** 0.04% / 0.09%，**0.35 s** | VoxelBlockGrid 0.05% / 0.36%，4.2 s | 秒级 / 增量融合 |
 | 网格完整性（单侧补全） | **尚无基线** | 候选 AnchorComplete | 现有方法只重建可见面，不能声称「完整重建」 |
 
-> 本页每个环节只保留**按用途分档的前两名**。GLUEMAP、ABot-Recon、DA3、NKSR 等未进榜 / 未实测方案见
+> 本页每个环节只保留**按用途分档的前两名**。全部方案位于根级 [methods/](methods/)（每个方案自包含 `method.json` + `adapter.py` + `README.md` + `paper/` + `results/` + `data/`）；GLUEMAP、ABot-Recon、DA3、NKSR 等未进榜 / 未实测方案索引见
 > [docs/appendix/](docs/appendix/)，其官方 README 原文见 [docs/upstream/](docs/upstream/)。
 
 ## 1 实验设置
@@ -141,7 +141,7 @@ Intel i9-14900KF（32 线程）+ RTX 3090 24 GB；Python 3.12；torch 2.15 + cu1
 | Open3D VoxelBlockGrid | 稀疏 TSDF | 0.20 Tensor API | 0.05% | 0.36% | 118k / 222k | 4.2 s | ⚠️ 块边界有孔 |
 
 > MeshLab RIMLS（p90 1.08%，表面破碎，已弃用）与 NKSR（wheel 源不可达，未实测）见 [docs/appendix/](docs/appendix/) 与
-> [docs/surface/meshlab/](docs/surface/meshlab/) 的「已弃用」小节。
+> [methods/meshlab/](methods/meshlab/) 的「已弃用」小节。
 
 ¹ 同一组参数在 2026-12-04 跑出 104 s、2026-12-07 跑出 292 s，是 CPU Poisson 随负载的正常波动；表中取最新一次。
 
@@ -208,6 +208,10 @@ Intel i9-14900KF（32 线程）+ RTX 3090 24 GB；Python 3.12；torch 2.15 + cu1
 export SOTA_REAL_3D_RECONSTRUCTION_WEIGHTS=$PWD/weights        # scripts/download_weights.sh 生成
 python scripts/make_lite.py                                   # data/images_lite（7 帧）
 
+# 方案清单与指标汇总
+uv run sota-real-3d-reconstruction info                        # 列出 methods/ 下全部方案与状态
+uv run sota-real-3d-reconstruction report                      # 汇总 results/metrics.json → docs/metrics/raw/summary.json
+
 # 位姿 + 点云（缓存 + 指标）
 uv run sota-real-3d-reconstruction evaluate --device cuda --json outputs/metrics.json
 uv run sota-real-3d-reconstruction timing                        # 纯推理计时
@@ -221,7 +225,7 @@ uv run sota-real-3d-reconstruction baseline any3r --set all --camera fov --hfov 
 
 # 主榜方案：ZipMap
 uv run sota-real-3d-reconstruction baseline zipmap  --set all --device cuda --tag gpu
-# 附录方案（ABot / GLUEMAP）的复现命令见 docs/appendix/ 下各自报告
+# 附录方案（ABot / GLUEMAP）的复现命令见 methods/<name>/README.md 与 docs/appendix/
 
 # 表面
 uv run sota-real-3d-reconstruction surface roi  --set images_lite --methods tsdf,poisson,meshlab --hero \
@@ -236,11 +240,12 @@ uv run sota-real-3d-reconstruction compare
 
 | 日期 | 变更 |
 |---|---|
+| 2026-12-18 | **方案自包含目录重构**：各方案从 `src/.../baselines` / `recon` / `surface` 与 `docs/methods` / `surface` / `appendix/methods` 统一迁到根级 `methods/<name>/`（`method.json` + `adapter.py` + `README.md` + `paper/` + `results/` + `data/` + `scripts/` + `outputs/`）；新增 `paths.py` / `registry.py` 与 `info` / `report` 子命令；方案专属指标归档为 `methods/<name>/results/metrics.json`，`report` 汇总到 `docs/metrics/raw/summary.json`；历史结论与数字未变 |
 | 2026-12-08 | **文档结构重组**：本汇总报告上移到根 `README.md`；新增 [docs/overview.md](docs/overview.md)（项目概况）；`docs/` 下每个方案一个文件夹（`README.md` + `paper/` + `results/` + `data/`），论文 PDF 与方案专属指标 JSON 移入对应文件夹；共享汇总图仍保留在 `docs/figures/`，共享汇总指标保留在 `docs/metrics/raw/` |
 | 2026-12-07 | **文档重组**：每个环节只保留按用途分档的前两名；GLUEMAP / ABot / DA3 / NKSR 移入 [docs/appendix/](docs/appendix/)；新增 [docs/io_contract.md](docs/io_contract.md)（输入输出契约）与 [docs/upstream/](docs/upstream/)（各项目官方 README 原文） |
 | 2026-12-07 | 项目更名为 **sota_real_3d_reconstruction**（`sota_real` 系列 · 3D 重建方向；原 recon-lab-pipeline）；pip 包 / Python 包 / CLI / 环境变量前缀（`SOTA_REAL_3D_RECONSTRUCTION_*`）同步更名 |
 | 2026-12-07 | 新增**三维重建（稠密表面 / 网格）SOTA 候选**与评测口径：本机最优仍是 PyMeshLab（保真）/ TSDF（速度）；TriSplat、PGSR、2DGS、CoMVS-GS、AnchorComplete、OpenMVS 等列为待验证候选，见 §5.1 与 [AGENTS.md](AGENTS.md) §6.2 |
-| 2026-12-07 | 新增 [AGENTS.md](AGENTS.md)（长期维护手册：评测契约、候选队列、常见坑），供后续 AI 直接接手分析最新 SOTA；新增 Any3R 内参探针 `scripts/probe_any3r_intrinsics.py`，实测其继承的 FOV 头不可用（见 [docs/methods/any3r/](docs/methods/any3r/)） |
+| 2026-12-07 | 新增 [AGENTS.md](AGENTS.md)（长期维护手册：评测契约、候选队列、常见坑），供后续 AI 直接接手分析最新 SOTA；新增 Any3R 内参探针 `methods/any3r/scripts/probe_any3r_intrinsics.py`，实测其继承的 FOV 头不可用（见 [methods/any3r/](methods/any3r/)） |
 | 2026-12-07 | 项目更名 **recon-lab**（原 vggt-omega-recon-bench），定位改为「相机标定与三维重建长期实验项目」；报告拆为「单方案报告 + 汇总」；新增 **Any3R** 实测（含无标定模式）与标定环节；新增 `recon-lab calibration` / `baseline any3r`；ABot / ZipMap / GLUEMAP 在同一口径下重跑 |
 | 2026-12-04 | 流水线版报告（位姿 / 点云 / 表面三环节 + 统一视觉对比），见 [docs/archive/](docs/archive/) |
 | 2026-12-03 | 首版 VGGT-Omega vs COLMAP 报告，见 [docs/archive/](docs/archive/) |
@@ -251,5 +256,5 @@ uv run sota-real-3d-reconstruction compare
 
 指标 JSON 分布：
 
-- 跨方案汇总（VGGT-Omega / COLMAP、标定、三方案表面）：[docs/metrics/raw/](docs/metrics/raw/)（`final_metrics.json`、`analysis.json`、`metrics.json`、`calibration.json`、`surface_roi_pipes_metrics.json`、`new_surface_metrics.json`）。
-- 方案专属：`docs/methods/<name>/results/`（ZipMap、Any3R）与 `docs/appendix/methods/<name>/results/`（GLUEMAP、ABot）。
+- 跨方案汇总（VGGT-Omega / COLMAP、标定、三方案表面）：[docs/metrics/raw/](docs/metrics/raw/)（`final_metrics.json`、`analysis.json`、`metrics.json`、`calibration.json`、`surface_roi_pipes_metrics.json`、`new_surface_metrics.json`、`summary.json`）。
+- 方案专属：`methods/<name>/results/metrics.json` 及原始分项 JSON（全部方案统一放在 `methods/<name>/results/`；`report` 生成的 `summary.json` 汇总有实测的 9 个方案）。

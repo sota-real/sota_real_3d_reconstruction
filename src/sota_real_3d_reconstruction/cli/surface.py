@@ -19,12 +19,9 @@ from PIL import Image
 from sota_real_3d_reconstruction.geometry import bbox_diag
 from sota_real_3d_reconstruction.io import load_cache, save_json
 from sota_real_3d_reconstruction.metrics.surface import format_fit_line, point_to_surface_distance, surface_fit_stats
-from sota_real_3d_reconstruction.paths import OUTPUT_DIR
+from sota_real_3d_reconstruction.paths import OUTPUT_DIR, method_outputs_dir
 from sota_real_3d_reconstruction.recon.rgbd import build_rgbd, depth_intrinsics, unproject_all
 from sota_real_3d_reconstruction.surface.common import keep_large_components, load_glb_mesh, recolor_mesh
-from sota_real_3d_reconstruction.surface.meshlab import mlab_poisson, rimls_mesh
-from sota_real_3d_reconstruction.surface.poisson import optimized_poisson_mesh
-from sota_real_3d_reconstruction.surface.tsdf import tsdf_bounds, tsdf_mesh, voxel_block_grid_mesh
 from sota_real_3d_reconstruction.types import ReconstructionResult, camera_centers, view_by_name
 from sota_real_3d_reconstruction.viz.camera import crop_camera, crop_mask, oblique_camera, project
 from sota_real_3d_reconstruction.viz.compose import compose, to_pil
@@ -38,6 +35,8 @@ METHOD_LABELS = {
 }
 DEFAULT_CROP = (1580, 200, 3020, 2620)        # DSC_0636 管道区域（原图像素）
 HERO_CROP = (1850, 700, 2750, 2300)           # 四根管道 + 阀组
+# ROI 方法 -> 产物归属的方案目录（vbgl 属 tsdf，rimls 属 meshlab）
+ROI_METHOD_DIRS = {"tsdf": "tsdf", "vbgl": "tsdf", "poisson": "poisson", "meshlab": "meshlab", "rimls": "meshlab"}
 
 
 def add_parser(sub) -> None:
@@ -80,7 +79,8 @@ def _add_mlab_args(p, depth=10, spn=2.0, pw=6.0, scale=1.05, trim=0.08):
 
 def _add_common(p):
     p.add_argument("--cache", default=None)
-    p.add_argument("--out", default=None, help="输出根目录（默认 outputs/）")
+    p.add_argument("--out", default=None,
+                   help="输出根目录（默认：GLB 写 methods/<name>/outputs，共享指标/对比图写 outputs/）")
     p.set_defaults(func=run)
 
 
@@ -115,22 +115,25 @@ def build_roi_meshes(result, view, P, C8, crop, methods, voxel, mlab) -> dict[st
     print(f"  全量深度点 {len(P):,}，裁剪区域内 {in_crop.sum():,}；ROI voxel {voxel:.4f}")
     viewpos = -view.extrinsics[:3, :3].T @ view.extrinsics[:, 3]
 
+    from sota_real_3d_reconstruction.registry import load_adapter
+
     meshes = {}
     if "tsdf" in methods:
+        tsdf = load_adapter("tsdf")
         rgbd_views = build_rgbd(result)
         t = time.time()
-        mesh = tsdf_mesh(rgbd_views, *tsdf_bounds(P_crop, scale=1.6), voxel)
+        mesh = tsdf.tsdf_mesh(rgbd_views, *tsdf.tsdf_bounds(P_crop, scale=1.6), voxel)
         meshes["tsdf"] = (mesh, time.time() - t)
     if "poisson" in methods:
         t = time.time()
-        meshes["poisson"] = (optimized_poisson_mesh(result), time.time() - t)
+        meshes["poisson"] = (load_adapter("poisson").optimized_poisson_mesh(result), time.time() - t)
     if "meshlab" in methods:
-        meshes["meshlab"] = mlab_poisson(P_crop, C_crop, viewpos, **mlab)
+        meshes["meshlab"] = load_adapter("meshlab").mlab_poisson(P_crop, C_crop, viewpos, **mlab)
     if "vbgl" in methods:
-        meshes["vbgl"] = voxel_block_grid_mesh(result, voxel=voxel)
+        meshes["vbgl"] = load_adapter("tsdf").voxel_block_grid_mesh(result, voxel=voxel)
     if "rimls" in methods:
         t = time.time()
-        meshes["rimls"] = (rimls_mesh(P_crop, C_crop, viewpos), time.time() - t)
+        meshes["rimls"] = (load_adapter("meshlab").rimls_mesh(P_crop, C_crop, viewpos), time.time() - t)
     for name, (mesh, sec) in meshes.items():
         print(f"  {METHOD_LABELS[name]}: {sec:.1f}s {len(mesh.vertices):,}v / {len(mesh.triangles):,}f")
     return meshes
@@ -153,10 +156,18 @@ def fit_stats(meshes: dict, P: np.ndarray, P_crop: np.ndarray, span: float) -> d
     return out
 
 
+def roi_glb_path(name: str, args, out: Path | None) -> Path:
+    filename = f"surface_{args.set}_{name}_{args.tag}.glb"
+    if out is not None:
+        return out / filename
+    return method_outputs_dir(ROI_METHOD_DIRS[name]) / filename
+
+
 def run_roi(args) -> None:
     methods = parse_methods(args.methods, ROI_METHODS)
-    out = Path(args.out) if args.out else OUTPUT_DIR
-    assets = out / "report_assets"
+    out = Path(args.out) if args.out else None
+    shared_out = out if out is not None else OUTPUT_DIR
+    assets = shared_out / "report_assets"
     assets.mkdir(parents=True, exist_ok=True)
     result = load_cache(args.cache)[args.set]["vggt"]
     view = view_by_name(result, args.view)
@@ -167,17 +178,18 @@ def run_roi(args) -> None:
     if args.rerender_only:
         meshes = {}
         for name in methods:
-            glb = out / f"surface_{args.set}_{name}_{args.tag}.glb"
+            glb = roi_glb_path(name, args, out)
             if glb.exists():
                 meshes[name] = (load_glb_mesh(glb), float("nan"))
         print("  从 GLB 重新加载:", ", ".join(meshes))
     else:
         meshes = build_roi_meshes(result, view, P, C8, tuple(args.crop), methods, args.voxel, mlab_kwargs(args))
         for name, (mesh, _) in meshes.items():
-            export_glb(result, out / f"surface_{args.set}_{name}_{args.tag}.glb", mesh, include_points=False,
-                       include_frustums=False)
+            glb = roi_glb_path(name, args, out)
+            glb.parent.mkdir(parents=True, exist_ok=True)
+            export_glb(result, glb, mesh, include_points=False, include_frustums=False)
         save_json(fit_stats(meshes, P, P[crop_mask(P, view, tuple(args.crop))], span),
-                  out / f"surface_roi_{args.tag}_metrics.json")
+                  shared_out / f"surface_roi_{args.tag}_metrics.json")
 
     # 图 1：照片相机视角裁剪区域
     R, t, K, W, H = crop_camera(view, tuple(args.crop), args.scale)
@@ -215,9 +227,11 @@ def build_full_meshes(result: ReconstructionResult, methods, mlab, full_voxel, m
     diag = bbox_diag(P)
     print(f"  点数 {len(P):,}, bbox 对角 {diag:.2f}, trim {mlab['trim_factor'] * diag:.3f}", flush=True)
 
+    from sota_real_3d_reconstruction.registry import load_adapter
+
     meshes = {}
     if "meshlab" in methods:
-        mesh, sec = mlab_poisson(P, C8, centers[0], **mlab)
+        mesh, sec = load_adapter("meshlab").mlab_poisson(P, C8, centers[0], **mlab)
         keep_large_components(mesh, min_area_frac=0.01)
         if len(mesh.triangles) > max_triangles:
             mesh = mesh.simplify_quadric_decimation(max_triangles)
@@ -226,8 +240,9 @@ def build_full_meshes(result: ReconstructionResult, methods, mlab, full_voxel, m
         meshes["meshlab"] = (mesh, sec)
         print(f"  PyMeshLab: {sec:.0f}s -> {len(mesh.vertices):,}v / {len(mesh.triangles):,}f", flush=True)
     if "tsdf" in methods:
+        tsdf = load_adapter("tsdf")
         t = time.time()
-        meshes["tsdf"] = (tsdf_mesh(build_rgbd(result), *tsdf_bounds(P, padding=0.2), full_voxel), time.time() - t)
+        meshes["tsdf"] = (tsdf.tsdf_mesh(build_rgbd(result), *tsdf.tsdf_bounds(P, padding=0.2), full_voxel), time.time() - t)
         print(f"  TSDF voxel {full_voxel}: {meshes['tsdf'][1]:.1f}s -> "
               f"{len(meshes['tsdf'][0].vertices):,}v", flush=True)
     return meshes, P
@@ -235,9 +250,9 @@ def build_full_meshes(result: ReconstructionResult, methods, mlab, full_voxel, m
 
 def run_full(args) -> None:
     methods = parse_methods(args.methods, ("meshlab", "tsdf"))
-    out = Path(args.out) if args.out else OUTPUT_DIR
-    assets = out / "report_assets"
-    assets.mkdir(parents=True, exist_ok=True)
+    out = Path(args.out) if args.out else None
+    if out is not None:
+        (out / "report_assets").mkdir(parents=True, exist_ok=True)
     cache = load_cache(args.cache)
     for set_name in [s.strip() for s in args.sets.split(",") if s.strip()]:
         result = cache[set_name]["vggt"]
@@ -245,15 +260,24 @@ def run_full(args) -> None:
         meshes, P = build_full_meshes(result, methods, mlab_kwargs(args), args.full_voxel, args.max_triangles)
         span = bbox_diag(result.points)
         for name, (mesh, sec) in meshes.items():
-            export_glb(result, out / f"surface_{set_name}_{name}_full.glb", mesh, include_points=False,
-                       include_frustums=False)
+            if out is not None:
+                glb = out / f"surface_{set_name}_{name}_full.glb"
+                png = out / "report_assets" / f"{name}_{set_name}_full.png"
+                json_path = out / f"surface_full_{set_name}_{name}.json"
+            else:
+                method_out = method_outputs_dir(name)
+                glb = method_out / f"surface_{set_name}_{name}_full.glb"
+                png = method_out / "report_assets" / f"{name}_{set_name}_full.png"
+                json_path = method_out / f"surface_full_{set_name}_{name}.json"
+            glb.parent.mkdir(parents=True, exist_ok=True)
+            export_glb(result, glb, mesh, include_points=False, include_frustums=False)
             stats = surface_fit_stats(mesh, P, span)
             print("  " + format_fit_line(name, stats))
             Rv, tv, Kv, Wv, Hv = oblique_camera(result.views[0], P, 30.0, dist=1.25, W=1400, H=900)
-            Image.fromarray((render_mesh(mesh, Rv, tv, Kv, Wv, Hv) * 255).astype(np.uint8)).save(
-                assets / f"{name}_{set_name}_full.png")
+            png.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray((render_mesh(mesh, Rv, tv, Kv, Wv, Hv) * 255).astype(np.uint8)).save(png)
             save_json({"set": set_name, "method": name, "points": len(P), **stats, "seconds": round(sec, 1)},
-                      out / f"surface_full_{set_name}_{name}.json")
+                      json_path)
 
 
 def run(args) -> None:

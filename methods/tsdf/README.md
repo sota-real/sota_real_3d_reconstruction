@@ -6,7 +6,7 @@
 |---|---|
 | 方法 | Truncated Signed Distance Function 融合（Curless & Levoy 1996） |
 | 实现 | Open3D 0.20：legacy `UniformTSDFVolume` / Tensor `VoxelBlockGrid` |
-| 代码 | `src/sota_real_3d_reconstruction/surface/tsdf.py` |
+| 代码 | `methods/tsdf/adapter.py` |
 | 输入 | `CameraView` 的位姿 + 深度 + 内参 + 包围盒 / voxel |
 | 输出 | 网格 + GLB + 点→面指标 |
 

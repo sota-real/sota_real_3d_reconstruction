@@ -5,9 +5,9 @@ Any3R 的相机头继承自 VGGT-Omega（`_vggt_omega/models/heads/camera_head.p
 但上游 README 明确写「Any3R 使用给定的光线场，不估计内参」。本脚本用实测回答这个问题：
 把 `pred["pose_enc"][:, 7:9]` 解码成视场角，与输入标定（或猜测值）对比。
 
-    PYTHONPATH=src python scripts/probe_any3r_intrinsics.py [--frames 14]
+    PYTHONPATH=src python methods/any3r/scripts/probe_any3r_intrinsics.py [--frames 14]
 
-输出：`outputs/any3r_intrinsics_probe.json`，并把结果打印成表。
+输出：`methods/any3r/outputs/any3r_intrinsics_probe.json`，并把结果打印成表。
 """
 
 from __future__ import annotations
@@ -19,21 +19,23 @@ from pathlib import Path
 
 import numpy as np
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT / "src"))
 
-from sota_real_3d_reconstruction.baselines.any3r import build_cameras, load_model, prepare  # noqa: E402
-from sota_real_3d_reconstruction.paths import OUTPUT_DIR, sample_images  # noqa: E402
+from sota_real_3d_reconstruction.paths import method_outputs_dir, sample_images  # noqa: E402
+from sota_real_3d_reconstruction.registry import load_adapter  # noqa: E402
 
 
 def probe(device: str = "cuda", frames: int = 0, size: int = 512) -> dict:
+    adapter = load_adapter("any3r")
+    build_cameras, load_model, prepare = adapter.build_cameras, adapter.load_model, adapter.prepare
     paths = [str(p) for p in sample_images("images")]
     if frames:
         paths = paths[:frames]
     model = load_model(device=device)
     rows = {}
     for mode, kwargs in (("colmap", {}), ("fov", {"hfov_deg": 84.0})):
-        cams = build_cameras(mode, paths, OUTPUT_DIR / "colmap_cameras.json", **kwargs)
+        cams = build_cameras(mode, paths, method_outputs_dir("colmap") / "colmap_cameras.json", **kwargs)
         views = prepare(paths, cams, size, device)
         pred = model.infer(views.images, views.rays)
         enc = pred["pose_enc"].float().cpu().numpy()          # (S,9): t, quat, fov_h, fov_w（弧度）
@@ -61,7 +63,8 @@ def main() -> None:
     ap.add_argument("--size", type=int, default=512)
     args = ap.parse_args()
     result = probe(args.device, args.frames, args.size)
-    out = OUTPUT_DIR / "any3r_intrinsics_probe.json"
+    out = method_outputs_dir("any3r") / "any3r_intrinsics_probe.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print("->", out)
 

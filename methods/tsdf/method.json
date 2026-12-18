@@ -1,0 +1,9 @@
+{
+  "name": "tsdf",
+  "display_name": "Open3D TSDF",
+  "stage": "surface",
+  "status": "leaderboard",
+  "license": "MIT（Open3D）",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

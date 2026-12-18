@@ -19,6 +19,10 @@ from sota_real_3d_reconstruction.recon.rgbd import build_rgbd, confidence_mask, 
 from sota_real_3d_reconstruction.surface.common import clean_mesh, recolor_mesh
 from sota_real_3d_reconstruction.types import ReconstructionResult
 
+METHOD = "tsdf"
+DISPLAY_NAME = "Open3D TSDF"
+CONFIG = {"voxel": 0.004, "block_resolution": 16, "block_count": 100_000, "conf_percentile": 20}
+
 
 def tsdf_mesh(rgbd_views: list[tuple], origin, length: float, voxel: float):
     """均匀 TSDF 体积（立方体 [origin, origin+length]）。体素 0.01 时全场景约 9 千万体素、2 GB 内存。
@@ -99,3 +103,8 @@ def tsdf_bounds(points: np.ndarray, scale: float = 1.0, padding: float = 0.0) ->
     lo, hi = points.min(0), points.max(0)
     side = scale * float((hi - lo).max()) + padding
     return (lo + hi) / 2 - side / 2, side
+
+
+def run(result: ReconstructionResult, **kwargs):
+    """注册表统一入口：调用 :func:`voxel_block_grid_mesh`（返回 ``(mesh, seconds)``）。"""
+    return voxel_block_grid_mesh(result, **kwargs)

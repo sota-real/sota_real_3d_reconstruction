@@ -1,0 +1,9 @@
+{
+  "name": "zipmap",
+  "display_name": "ZipMap",
+  "stage": "recon",
+  "status": "leaderboard",
+  "license": "VGGT License；权重 CC BY-NC 4.0",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

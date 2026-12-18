@@ -1,6 +1,6 @@
 """VGGT-Omega 前馈重建：一次 forward 得到每张图的位姿 + 稠密深度，再反投影成点云。
 
-论文：VGGT-Ω, arXiv 2605.15195（docs/papers/VGGT-Omega_2605.15195.pdf）
+论文：VGGT-Ω, arXiv 2605.15195（paper/VGGT-Omega_2605.15195.pdf）
 权重：``vggt_omega_1b_512.pt``（1B 参数，512 输入），见 scripts/download_weights.sh
 """
 
@@ -16,8 +16,11 @@ from sota_real_3d_reconstruction.geometry import canonicalize
 from sota_real_3d_reconstruction.paths import VGGT_CHECKPOINT
 from sota_real_3d_reconstruction.types import CameraView, ReconstructionResult
 
+METHOD = "vggt_omega"
+DISPLAY_NAME = "VGGT-Omega"
 # 稠密点云预算：超过则按步长降采样（14 张 512 输入约 32 万点）
 VGGT_DENSE_POINT_BUDGET = 600_000
+CONFIG = {"image_resolution": 512, "mode": "balanced", "dense_point_budget": VGGT_DENSE_POINT_BUDGET}
 
 
 def _validate_images(image_paths: Sequence[str | os.PathLike]) -> list[str]:
@@ -172,3 +175,15 @@ def reconstruct_with_vggt(
     with torch.inference_mode():
         predictions = model(images)
     return reconstruct_from_predictions(paths, predictions, image_resolution=image_resolution, mode=mode)
+
+
+def run(
+    image_paths: Sequence[str | os.PathLike],
+    checkpoint: str | os.PathLike = VGGT_CHECKPOINT,
+    image_resolution: int = 512,
+    device: str = "auto",
+    mode: str = "balanced",
+) -> ReconstructionResult:
+    """注册表统一入口：等同 :func:`reconstruct_with_vggt`。"""
+    return reconstruct_with_vggt(
+        image_paths, checkpoint=checkpoint, image_resolution=image_resolution, device=device, mode=mode)

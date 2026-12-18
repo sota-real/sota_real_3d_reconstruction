@@ -1,6 +1,6 @@
 """Depth Anything 3（DA3-LARGE）：前馈多视图深度 + 相机位姿。
 
-论文：arXiv 2511.10647（docs/papers/DepthAnything3_2511.10647.pdf）
+论文：arXiv 2511.10647（paper/DepthAnything3_2511.10647.pdf）
 包：``depth-anything-3``（依赖较重，建议独立环境，见 docs/baselines.md）
 权重：HuggingFace ``depth-anything/DA3-LARGE``（1.64 GB，ModelScope 无镜像）
 
@@ -18,8 +18,12 @@ from pathlib import Path
 
 import numpy as np
 
-from sota_real_3d_reconstruction.baselines._common import Timer, default_out_dir, prepare_sets, report_and_save
+from sota_real_3d_reconstruction.baselines_common import Timer, default_out_dir, prepare_sets, report_and_save
 from sota_real_3d_reconstruction.types import CameraView, ReconstructionResult
+
+METHOD = "da3"
+DISPLAY_NAME = "Depth Anything 3"
+CONFIG = {"process_res": 504, "conf_percentile": 20}
 
 
 def build_result(pred, paths, conf_percentile: float = 20) -> ReconstructionResult:
@@ -67,7 +71,7 @@ def run_da3(weights: Path | None = None, process_res: int = 504, device: str = "
         model.inference([str(p) for p in prepare_sets("images_lite")["images_lite"][:2]], process_res=process_res)
     torch.cuda.synchronize()
 
-    out_dir = Path(out_dir) if out_dir else default_out_dir()
+    out_dir = Path(out_dir) if out_dir else default_out_dir("da3")
     summary = {}
     for name, paths in prepare_sets("all").items():
         paths = [str(p) for p in paths]
@@ -85,5 +89,10 @@ def add_parser(sub) -> None:
     p.add_argument("--weights", default=None)
     p.add_argument("--process-res", type=int, default=504)
     p.add_argument("--device", default="cuda")
-    p.add_argument("--out", default=None)
+    p.add_argument("--out", default=None, help="输出目录（默认 methods/da3/outputs）")
     p.set_defaults(func=lambda a: run_da3(a.weights, a.process_res, a.device, a.out))
+
+
+def run(**kwargs) -> dict:
+    """注册表统一入口：等同 :func:`run_da3`。"""
+    return run_da3(**kwargs)

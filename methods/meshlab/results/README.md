@@ -6,6 +6,6 @@
 | 顶点 / 面 | 380k / 763k |
 | 耗时（CPU） | 292 s（同参数另一次 104 s） |
 
-原始指标（三方案同表）：`../../../metrics/raw/surface_roi_pipes_metrics.json`；早期对照：`../../../metrics/raw/new_surface_metrics.json`。
+汇总归档：[metrics.json](metrics.json)（`report` 的输入，取管道 ROI 条目）。原始指标（三方案同表）：`../../../docs/metrics/raw/surface_roi_pipes_metrics.json`；早期对照：`../../../docs/metrics/raw/new_surface_metrics.json`。
 
-图见 [docs/figures](../../../figures/)。
+图见 [docs/figures](../../../docs/figures/)。

@@ -24,16 +24,25 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from sota_real_3d_reconstruction.baselines._common import (
+from sota_real_3d_reconstruction.baselines_common import (
     Timer, add_code_to_path, default_out_dir, prepare_sets, report_and_save, weights_path,
 )
 from sota_real_3d_reconstruction.io import load_json
-from sota_real_3d_reconstruction.paths import OUTPUT_DIR
+from sota_real_3d_reconstruction.paths import method_outputs_dir
 from sota_real_3d_reconstruction.types import CameraView, ReconstructionResult
 
+METHOD = "any3r"
+DISPLAY_NAME = "Any3R"
 CONF_PERCENTILE = 20           # 置信度低于 20 分位的像素丢弃
 MAX_POINTS = 2_500_000         # 导出点云预算（14 张 512 输入约 240 万有效像素）
 CAMERA_MODES = ("colmap", "fov")
+CONFIG = {
+    "conf_percentile": CONF_PERCENTILE,
+    "max_points": MAX_POINTS,
+    "camera_modes": list(CAMERA_MODES),
+    "default_camera": "colmap",
+    "size": 512,
+}
 
 
 def hfov_to_vfov(hfov_deg: float, width: int, height: int) -> float:
@@ -143,7 +152,7 @@ def run_any3r(set_name: str = "all", camera: str = "colmap", calib: str | Path |
     import torch
 
     model = load_model(weights, device)
-    calib = calib or (OUTPUT_DIR / "colmap_cameras.json")
+    calib = calib or (method_outputs_dir("colmap") / "colmap_cameras.json")
     sets = prepare_sets(set_name, frames)
 
     warm_paths = [str(p) for p in prepare_sets("images_lite")["images_lite"][:2]]     # 预热，不计时
@@ -153,7 +162,7 @@ def run_any3r(set_name: str = "all", camera: str = "colmap", calib: str | Path |
     print("warmup done")
 
     tag = tag or {"colmap": "calib", "fov": "fov"}.get(camera, camera)
-    out_dir = Path(out_dir) if out_dir else default_out_dir()
+    out_dir = Path(out_dir) if out_dir else default_out_dir("any3r")
     summary = {}
     for name, paths in sets.items():
         paths = [str(p) for p in paths]
@@ -191,7 +200,7 @@ def add_parser(sub) -> None:
     p.add_argument("--set", default="all", choices=["all", "images", "images_lite"])
     p.add_argument("--camera", default="colmap", choices=CAMERA_MODES,
                    help="colmap：用 COLMAP 标定；fov：只猜水平视场角（无标定）")
-    p.add_argument("--calib", default=None, help="COLMAP 标定 json（默认 outputs/colmap_cameras.json）")
+    p.add_argument("--calib", default=None, help="COLMAP 标定 json（默认 methods/colmap/outputs/colmap_cameras.json）")
     p.add_argument("--hfov", type=float, default=60.0, help="--camera fov 时的水平视场角（度）")
     p.add_argument("--size", type=int, default=512, help="输入长边（默认 512）")
     p.add_argument("--device", default="cuda")
@@ -202,3 +211,8 @@ def add_parser(sub) -> None:
     p.add_argument("--out", default=None)
     p.set_defaults(func=lambda a: run_any3r(a.set, a.camera, a.calib, a.hfov, a.size, a.device, a.weights,
                                             a.out, a.frames, a.repeats, a.tag))
+
+
+def run(**kwargs) -> dict:
+    """注册表统一入口：等同 :func:`run_any3r`。"""
+    return run_any3r(**kwargs)

@@ -140,8 +140,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_images_vggt_points.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_images_colmap_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_images_vggt_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_images_colmap_points.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(a) VGGT-Omega：323,806 个带色稠密点 + 14 个相机视锥</td>
@@ -153,8 +153,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_images_vggt_surface.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_images_aligned_overlay.png" width="100%"/></td>
+<td width="50%"><img src="../figures/surface/final_images_vggt_surface.png" width="100%"/></td>
+<td width="50%"><img src="../figures/pose/final_images_aligned_overlay.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(c) VGGT 点云 Poisson 表面（92,784 顶点 / 185,083 面）</td>
@@ -168,8 +168,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_images_lite_vggt_points.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_images_lite_colmap_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_images_lite_vggt_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_images_lite_colmap_points.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(a) VGGT-Omega：363,419 点 + 7 个视锥</td>
@@ -181,8 +181,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_images_lite_vggt_surface.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_images_lite_aligned_overlay.png" width="100%"/></td>
+<td width="50%"><img src="../figures/surface/final_images_lite_vggt_surface.png" width="100%"/></td>
+<td width="50%"><img src="../figures/pose/final_images_lite_aligned_overlay.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(c) VGGT Poisson 表面（100,771 顶点 / 201,173 面）</td>
@@ -217,7 +217,7 @@
 
 <table>
 <tr>
-<td width="33%"><img src="figures/pipes_hero_compare.png" width="100%"/></td>
+<td width="33%"><img src="../figures/surface/pipes_hero_compare.png" width="100%"/></td>
 </tr>
 </table>
 
@@ -232,7 +232,7 @@
 
 <table>
 <tr>
-<td width="25%"><img src="figures/pipes_view_compare.png" width="100%"/></td>
+<td width="25%"><img src="../figures/surface/pipes_view_compare.png" width="100%"/></td>
 </tr>
 </table>
 
@@ -240,7 +240,7 @@
 
 <table>
 <tr>
-<td width="25%"><img src="figures/pipes_closeup_compare.png" width="100%"/></td>
+<td width="25%"><img src="../figures/surface/pipes_closeup_compare.png" width="100%"/></td>
 </tr>
 </table>
 
@@ -257,8 +257,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_surface_base.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_surface_optimized.png" width="100%"/></td>
+<td width="50%"><img src="../figures/surface/final_surface_base.png" width="100%"/></td>
+<td width="50%"><img src="../figures/surface/final_surface_optimized.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(a) 原 Poisson（depth=9）</td>
@@ -283,15 +283,15 @@
 
 <table>
 <tr>
-<td width="60%"><img src="figures/mlab_images_lite_full.png" width="100%"/></td>
+<td width="60%"><img src="../figures/surface/mlab_images_lite_full.png" width="100%"/></td>
 </tr>
 </table>
 
 *图 6e　7 张的全场景 PyMeshLab 表面。机柜、橙色饰板、地板与管道组均连续；顶部管廊被裁成若干片是单侧观测 + 封口裁剪的结果（未观测的背面不虚构）。*
 
-文件：[`vggt_surface_mlab_images_lite.glb`](../../outputs/surface_legacy/vggt_surface_mlab_images_lite.glb)、[`vggt_surface_pipes_mlab.glb`](../../outputs/surface_legacy/vggt_surface_pipes_mlab.glb)（管道特写）
+文件：[`vggt_surface_mlab_images_lite.glb`](../../methods/vggt_omega/outputs/surface_legacy/vggt_surface_mlab_images_lite.glb)、[`vggt_surface_pipes_mlab.glb`](../../methods/vggt_omega/outputs/surface_legacy/vggt_surface_pipes_mlab.glb)（管道特写）
 
-14 张的全场景结果同样输出为 [`vggt_surface_mlab_images.glb`](../../outputs/surface_legacy/vggt_surface_mlab_images.glb)（2,834,070 点 → 176,509 顶点 / 350,000 面 / 7.0 MB，点→表面中位 0.02%）；由于 14 张的相机跨度更大，单侧观测的边界更多，裁剪后表面被分成若干块，完整度不如 7 张。
+14 张的全场景结果同样输出为 [`vggt_surface_mlab_images.glb`](../../methods/vggt_omega/outputs/surface_legacy/vggt_surface_mlab_images.glb)（2,834,070 点 → 176,509 顶点 / 350,000 面 / 7.0 MB，点→表面中位 0.02%）；由于 14 张的相机跨度更大，单侧观测的边界更多，裁剪后表面被分成若干块，完整度不如 7 张。
 
 ### 5.4 ABot-Recon 本地实测（CPU / GPU）
 
@@ -316,8 +316,8 @@ ABot-Recon 使用魔搭权重 `amap_cvlab/ABot-Recon`（3.8 GB），在**同一�
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_abot_images_points.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_abot_images_lite_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_abot_images_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_abot_images_lite_points.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(a) ABot 14 张：5.4 s（GPU），1.23M 点</td>
@@ -350,8 +350,8 @@ ZipMap 使用官方 `checkpoint_aff_inv.pt`（5.47 GB），同样在 14/7 张影
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_zipmap_images_points_gpu.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_zipmap_images_lite_points_gpu.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_zipmap_images_points_gpu.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_zipmap_images_lite_points_gpu.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(a) ZipMap 14 张：4.8 s，2.54M 点</td>
@@ -384,8 +384,8 @@ GLUEMAP 使用 Pi3（3.83 GB）+ SALAD（352 MB）+ VGGSfM tracker + Ceres 2.2 �
 
 <table>
 <tr>
-<td width="50%"><img src="figures/final_gluemap_images_points.png" width="100%"/></td>
-<td width="50%"><img src="figures/final_gluemap_images_lite_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_gluemap_images_points.png" width="100%"/></td>
+<td width="50%"><img src="../figures/cloud/final_gluemap_images_lite_points.png" width="100%"/></td>
 </tr>
 <tr>
 <td align="center">(a) GLUEMAP 14 张：24,195 个 SIFT 三角化点 + 14 视锥</td>
@@ -486,19 +486,19 @@ GLUEMAP 使用 Pi3（3.83 GB）+ SALAD（352 MB）+ VGGSfM tracker + Ceres 2.2 �
 
 ## 8. 复现命令
 
-> 本节数字产生时的脚本（`scene_reconstruction.py` / `surface_refine.py` / `baselines/*.py`）已重构为 ``sota-real-3d-reconstruction`` 子命令，
-> 对应关系：`test.sh` → ``sota-real-3d-reconstruction reconstruct``，`baselines/run_*.py` → ``sota-real-3d-reconstruction baseline <method>``，
-> `surface_refine.py` → ``sota-real-3d-reconstruction surface roi``。完整命令见 [report.md §7](pipeline_benchmark_2026-12-04.md#7-复现命令)。
+> 本节数字产生时的脚本（`scene_reconstruction.py` / `surface_refine.py` / 旧版基线脚本）已重构为 ``sota-real-3d-reconstruction`` 子命令，
+> 对应关系：`test.sh` → ``sota-real-3d-reconstruction reconstruct``，旧版 `run_*.py` → ``sota-real-3d-reconstruction baseline <method>``，
+> 各方案适配器现位于 `methods/<name>/adapter.py`；`surface_refine.py` → ``sota-real-3d-reconstruction surface roi``。完整命令见 [report.md §7](pipeline_benchmark_2026-12-04.md#7-复现命令)。
 > 下面仅保留 GLUEMAP 当时的原始运行方式（在 GLUEMAP 自己的环境里）：
 
 ```bash
 # GLUEMAP（Pi3 + SALAD + VGGSfM，coarse_only；需 GLUEMAP 自带环境）
 cd <gluemap 仓库>
 PYTHONPATH=<gluemap>:<LightGlue> python demo.py --config configs/example.yaml \
-  --images_path samples/images --write_path outputs/gluemap_images \
+  --images_path samples/images --write_path methods/gluemap/outputs/gluemap_images \
   --skip_doppelgangers --coarse_only
 # 回到本项目，只做评估（sparse 目录即上面的 --write_path）
-uv run sota-real-3d-reconstruction baseline gluemap --sparse outputs/gluemap_images/coarse --set images
+uv run sota-real-3d-reconstruction baseline gluemap --sparse methods/gluemap/outputs/gluemap_images/coarse --set images
 ```
 
 > GLUEMAP 的 refined 点云用 `--coarse_only` 关闭；需要三角化点时去掉该参数，流程会在 `coarse_triangulated` 写出 SIFT 点后因 pycolmap 4.2/pyceres ABI 停止（位姿与三角化结果仍有效）。

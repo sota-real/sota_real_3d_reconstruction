@@ -6,7 +6,7 @@
 |---|---|
 | 方法 | Poisson Surface Reconstruction（Kazhdan et al. 2006） |
 | 实现 | `open3d.geometry.TriangleMesh.create_from_point_cloud_poisson` |
-| 代码 | `src/sota_real_3d_reconstruction/surface/poisson.py` |
+| 代码 | `methods/poisson/adapter.py` |
 | 输入 | 点云 + 法线（无需颜色） |
 | 输出 | 网格 + GLB + 点→面指标 |
 
@@ -34,7 +34,7 @@
 Poisson 的目标是**水密**表面：点云稀疏或有缺口的地方会被「补」出来。管道与墙面之间只有十几厘米的缝，
 在这些区域点很少，重建结果把缝糊成了一片，近景一眼就能看出不真实。
 
-![管道区域对比](../../figures/surface/pipes_view_compare.png)
+![管道区域对比](../../docs/figures/surface/pipes_view_compare.png)
 
 *第 3 个面板是 Open3D Poisson：管道与背板之间的空隙被填平。*
 

@@ -10,13 +10,13 @@
 | 许可 | 代码与权重遵循上游许可（研究用途限制见其 MODEL_LICENSE） |
 | 输入 | 多视图 RGB；**不需要内参 / 位姿** |
 | 输出 | 位姿 · 内参 · 深度 + 置信度 · RGB 点云 |
-| 适配器 | `src/sota_real_3d_reconstruction/recon/vggt_omega.py` |
+| 适配器 | `methods/vggt_omega/adapter.py` |
 
 ## 方法
 
 1.1 B 参数的 ViT 主干，把 S 张图切成 patch 序列，交替做 reference-view 与 global attention；
 一次前向回归出每帧的相机参数（`pose_enc`）、深度图与深度置信度。512 输入、balanced 长宽比，参数在
-`recon/vggt_omega.py` 里按「原图 → 裁剪 → 缩放 → padding」的逆变换还原到原图像素。
+`methods/vggt_omega/adapter.py` 里按「原图 → 裁剪 → 缩放 → padding」的逆变换还原到原图像素。
 
 ## 实测
 
@@ -25,15 +25,15 @@
 | 14 张 | **0.29%** | **0.40°** | 0.60° | **0.26°** | 0.57° | 0.06% / 0.31% | 323,806 | 3.04 s | **1.09 s** |
 | 7 张 | 0.25% | 0.34° | 0.42° | 0.16° | 0.45° | 0.06% / 0.71% | 363,419 | 1.48 s | **0.49 s** |
 
-- 内参：fx = 3438.9 px（参考 3430.4，**+0.25%**），主点在图心，见 [calibration.md](../../calibration.md)。
+- 内参：fx = 3438.9 px（参考 3430.4，**+0.25%**），主点在图心，见 [calibration.md](../../docs/calibration.md)。
 - 计时：只计 forward，CUDA 同步后取 3 次最小值，不含加载与预热（`sota-real-3d-reconstruction timing`，2026-12-07）。
 - 点云：默认导出预算 60 万点上限，实际 32 万；全像素反投影约 283 万点（`recon/rgbd.py::unproject_all`）。
 
-![点云与视锥（14 张）](../../figures/cloud/final_images_vggt_points.png)
+![点云与视锥（14 张）](../../docs/figures/cloud/final_images_vggt_points.png)
 
 *14 张：稠密彩色点云 + 相机视锥。*
 
-![与 COLMAP 对齐叠加](../../figures/pose/final_images_aligned_overlay.png)
+![与 COLMAP 对齐叠加](../../docs/figures/pose/final_images_aligned_overlay.png)
 
 *与 COLMAP 稀疏点对齐叠加：绿点 = 距最近 VGGT-Omega 点 < 1% 轨迹跨度，红点 = 更远。*
 
@@ -60,5 +60,5 @@
 ```bash
 uv run sota-real-3d-reconstruction evaluate --device cuda          # 生成缓存 + 指标（VGGT-Omega 与 COLMAP）
 uv run sota-real-3d-reconstruction timing                          # 纯推理计时
-uv run sota-real-3d-reconstruction reconstruct --method vggt --glb auto --screenshot outputs/vggt.png --no-show
+uv run sota-real-3d-reconstruction reconstruct --method vggt --glb auto --screenshot methods/vggt_omega/outputs/vggt.png --no-show
 ```

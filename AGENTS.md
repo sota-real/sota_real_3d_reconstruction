@@ -29,25 +29,26 @@
 | 路径 | 职责 |
 |---|---|
 | `src/sota_real_3d_reconstruction/types.py` | `CameraView` / `ReconstructionResult`（所有方案的统一出口） |
-| `src/sota_real_3d_reconstruction/recon/` | VGGT-Omega、COLMAP、RGB-D 工具（深度→点云） |
-| `src/sota_real_3d_reconstruction/baselines/` | Any3R、ZipMap、ABot-Recon、GLUEMAP、DA3 适配器 |
+| `src/sota_real_3d_reconstruction/paths.py` | 项目根 / `methods/` / `data/` / `docs/` / `outputs/` / `weights/` 路径解析（env 可覆盖） |
+| `src/sota_real_3d_reconstruction/registry.py` | 发现并校验 `methods/*/method.json`、按路径加载 adapter、汇总 `results/metrics.json` |
+| `src/sota_real_3d_reconstruction/baselines_common.py` | 基线公共工具（`Timer` / `prepare_sets` / `report_and_save` / `weights_path`） |
+| `src/sota_real_3d_reconstruction/recon/` | RGB-D 工具（深度→点云）；VGGT-Omega / COLMAP 适配器在 `methods/{vggt_omega,colmap}/adapter.py` |
+| `src/sota_real_3d_reconstruction/surface/` | 表面公共工具（`common.py`）；Poisson / TSDF / PyMeshLab 适配器在 `methods/{poisson,tsdf,meshlab}/adapter.py` |
+| `methods/<name>/` | **方案自包含目录**：`method.json`（name / display_name / stage / status / license / paper / adapter）+ `adapter.py` + `README.md` + `paper/` + `results/` + `data/` + `scripts/` + `outputs/` |
 | `src/sota_real_3d_reconstruction/metrics/` | 位姿 / 点云 / 表面 / 内参（标定）指标 |
-| `src/sota_real_3d_reconstruction/surface/` | Poisson、TSDF、VBGL、PyMeshLab、NKSR |
 | `src/sota_real_3d_reconstruction/viz/` | 光栅化、Open3D 渲染、统一对比（`unified.py::CLOUD_METHODS` 决定榜单有谁） |
 | `src/sota_real_3d_reconstruction/eval/` | 缓存、指标汇总、纯推理计时、报告截图 |
 | `src/sota_real_3d_reconstruction/cli/` | `sota-real-3d-reconstruction` 子命令 |
 | `README.md` | **汇总报告（主文档）**：按环节的表格 + 图像对比 |
 | `docs/overview.md` | 项目概况：目标 / 数据 / 硬件 / 复现 / 目录结构 |
 | `docs/io_contract.md` | **输入 / 输出 / 坐标约定 / 产物路径**（新增方案必须对齐） |
-| `docs/methods/<name>/`、`docs/surface/<name>/` | 进主榜的单方案文件夹（`README.md` + `paper/` + `results/` + `data/`，每环节按用途前两名） |
-| `docs/upstream/` | 各项目**官方 README 原文**（离线查阅） |
-| `docs/appendix/` | 未进主榜 / 未实测方案（保留完整报告，不进主榜） |
+| `docs/appendix/`、`docs/upstream/` | 落选索引、官方 README 原文索引（原文随方案保存在 `methods/<name>/paper/UPSTREAM.md`） |
 | `docs/calibration.md` | 标定环节 |
-| `docs/metrics/raw/` | 各方案原始指标 JSON（证据） |
+| `docs/metrics/raw/` | 跨方案共享指标 JSON（`summary.json` 由 `report` 生成） |
 | `docs/figures/` | 报告截图（`data/` `pose/` `cloud/` `surface/`） |
-| `third_party/` | 第三方源码（不入库）；`weights/` 为软链接 |
+| `third_party/` | 第三方源码（不入库）；`weights/` 为软链接（各方案权重在 `weights/<name>`） |
 
-命令入口：`sota-real-3d-reconstruction {reconstruct,evaluate,timing,calibration,surface,compare,baseline,report-assets}`。
+命令入口：`sota-real-3d-reconstruction {info,report,reconstruct,evaluate,timing,calibration,surface,compare,baseline,report-assets}`。
 
 ---
 
@@ -66,13 +67,13 @@ cat docs/local_setup.md; ls weights third_party
 # 2) 下载权重（魔搭优先；没有就走 HF）
 scripts/download_weights.sh <name>          # 或在 baseline 文档里写清手动方式
 
-# 3) 写适配器 src/sota_real_3d_reconstruction/baselines/<name>.py
-#    - run_<name>(set_name, device, frames, tag, out_dir)
-#    - add_parser(sub)
-#    - 用 baselines/_common.py 的 Timer / prepare_sets / report_and_save
+# 3) 新建方法目录 methods/<name>/：
+#    - method.json（填写 name / display_name / stage / status / license / paper / adapter）
+#    - adapter.py：实现 run(...) 与 add_parser(sub)（如走 baseline CLI）
+#    - 用 sota_real_3d_reconstruction.baselines_common 的 Timer / prepare_sets / report_and_save / weights_path
 #    - report_and_save(..., intrinsics=..., extra={"preprocess_s": ...})  ← 带内参会自动进标定表
 
-# 4) 注册 CLI：src/sota_real_3d_reconstruction/cli/baseline.py；加入统一对比：viz/unified.py::CLOUD_METHODS
+# 4) 注册 CLI：在 cli/baseline.py 的列表里加入 <name>（registry 会自动发现并加载 adapter）；加入统一对比：viz/unified.py::CLOUD_METHODS
 
 # 5) 跑两个数据集
 PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main baseline <name> --set all --device cuda
@@ -81,20 +82,21 @@ PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main baseline <name> --s
 PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main calibration
 PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main compare
 
-# 7) 写 docs/methods/<name>/README.md（按 docs/io_contract.md 填清输入 / 输出），并建 paper/ results/ data/；更新根 README.md（榜单 + 两张表）、docs/README.md、references
-#    进入该环节按用途前两名 → methods/；否则 → docs/appendix/methods/<name>/，只在根 README 留一行指针
-# 8) 归档证据：把 *_metrics_*.json 放进该方案 results/，新截图拷进 docs/figures/*
+# 7) 写 methods/<name>/README.md（按 docs/io_contract.md 填清输入 / 输出），并建 paper/ results/ data/；更新根 README.md（榜单 + 两张表）、docs/README.md、docs/references.md
+#    进入该环节按用途前两名 → method.json status=leaderboard；否则 status=appendix（目录仍在 methods/<name>/，只在 docs/appendix/ 留一行指针）
+# 8) 归档证据：把 *_metrics_*.json 放进 methods/<name>/results/（并写/更新 results/metrics.json 汇总），新截图拷进 docs/figures/*；
+#    运行 sota-real-3d-reconstruction report 生成 docs/metrics/raw/summary.json
 ```
 
-**最小验证**：`pytest tests` 全绿、`sota-real-3d-reconstruction evaluate` 复现 VGGT-Omega 0.29% / COLMAP 参考、`compare` 能出图。
+**最小验证**：`pytest tests` 全绿、`sota-real-3d-reconstruction info` 能列出新方案、`report` 生成 summary.json、`evaluate` 复现 VGGT-Omega 0.29% / COLMAP 参考、`compare` 能出图。
 
 ### 接入一个表面 / 网格方案（三维重建）
 
 ```bash
-# 1) 输入：优先复用 outputs/report_assets/cloud_<method>_<set>.npz（同一套位姿 + 点云）
-# 2) 输出：outputs/surface_<name>_<set>.glb + 指标 JSON
+# 1) 输入：优先复用 methods/<method>/outputs/cloud_<method>_<set>.npz（同一套位姿 + 点云；历史产物在 methods/<method>/outputs/report_assets/）
+# 2) 输出：methods/<name>/outputs/surface_<set>_<name>_<tag>.glb + 共享 outputs/surface_roi_<tag>_metrics.json
 # 3) 指标：surface_fit_stats（点→面）+ 面→点完整性 + 留出帧重渲染
-# 4) 写 docs/surface/<name>/README.md（并建 paper/ results/ data/），更新根 README.md §5 与 §6、docs/README.md；未进前两名放 docs/appendix/surface/<name>/
+# 4) 写 methods/<name>/README.md（并建 paper/ results/ data/），更新根 README.md §5 与 §6、docs/README.md；未进前两名 method.json status=appendix（目录仍在 methods/<name>/）
 ```
 
 优化型方法（GS / NeRF / 神经隐式）要额外记录：位姿来源、优化迭代与总时长、训练分辨率、显存峰值；
@@ -168,7 +170,7 @@ PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main compare
 | **VGGT-μ** | arXiv [2611.36151](https://arxiv.org/abs/2611.36151)，2026-11 | 120M 轻量循环位姿回归，自称在 pose 基准比肩 VGGT-Ω，可扩展到数千张、输出公制位姿与信息矩阵 | **不出深度 / 点云**，只能补「位姿 + 长序列 + 速度」维度 |
 | **MEOW** | arXiv [2609.35658](https://arxiv.org/abs/2609.35658)，2026-09 | 混合相机前馈重建，**只吃图像、不收相机类型标签** → 若成立可直接替代 Any3R 的标定依赖 | 代码/权重是否放出；指标是否可复现 |
 | **Wid3R** | arXiv [2602.05321](https://arxiv.org/abs/2602.05321)，ECCV 2026 | 宽视场 + camera model token，首个支持 360° 的多帧前馈 | Any3R 论文认为它只支持部分相机模型、光线信息注入偏晚；对针孔未必有提升 |
-| **DA3** | arXiv [2511.10647](https://arxiv.org/abs/2511.10647)，2025-11 | 前馈深度 + 位姿，与 VGGT-Omega 同代但训练不同 → 可作独立佐证 | 权重 1.64 GB 未下完（见 `docs/appendix/methods/da3/README.md`） |
+| **DA3** | arXiv [2511.10647](https://arxiv.org/abs/2511.10647)，2025-11 | 前馈深度 + 位姿，与 VGGT-Omega 同代但训练不同 → 可作独立佐证 | 权重未下完（见 `methods/da3/README.md`） |
 | **Trust3R** | arXiv（2605 系列），2026 | 逐点不确定性头 → 改善点云裁剪与置信度阈值 | 只加头，不提升精度 |
 | MapAnything / π³ | 2509.13414 / 2507.13347 | 同系替代路线，π³ 的位置编码与排列等变性可作为 VGGT-Omega 的对照 | 需要重新接适配器 |
 
@@ -198,7 +200,7 @@ PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main compare
 | **AnchorComplete** | arXiv [2611.03228](https://arxiv.org/abs/2611.03228)，2026-11；[项目页](https://wrchen530.github.io/anchor-complete/) | 从**部分点云**补全完整场景网格，正对「单侧观测 + 大洞」 | 生成式补全可能编造未见结构；依赖 TRELLIS.2 生态；必须分开评「观测面 / 生成面」 |
 | **GOFish** | [项目页](https://3dgofish.github.io/)，2026 | 全视场鱼眼 GS + 网格，FIORD / ScanNet++ 网格 F-score 最高 | 只在鱼眼 / 全景路线相关；代码 / 权重待查 |
 | **OpenMVS** | [代码](https://github.com/cdcseacave/openMVS)，经典 MVS | CPU 稠密 MVS，补上本机 COLMAP `patch_match_stereo` 无 CUDA 的缺口 | 依赖 COLMAP 位姿 / 稀疏点；弱纹理 / 反光不如学习型；输出点云后仍需 Poisson / TSDF |
-| **NKSR** | arXiv [2305.19590](https://arxiv.org/abs/2305.19590)，2023 | 学习型核表面，抗噪、可补洞 | wheel 源不可达，已阻塞（见 `docs/appendix/surface/nksr/README.md`） |
+| **NKSR** | arXiv [2305.19590](https://arxiv.org/abs/2305.19590)，2023 | 学习型核表面，抗噪、可补洞 | wheel 源不可达，已阻塞（见 `methods/nksr/README.md`） |
 
 **先做哪个**（按与现有管线的接口成本排序）：
 
@@ -213,7 +215,7 @@ PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main compare
 
 | 坑 | 说明 |
 |---|---|
-| 内参输入 vs 输出 | Any3R **必须给光线场**（不给就按 360° 全景读）；它继承的 FOV 头实测输出 39.7°，真值 63.9°，**不能当内参用**。见 `docs/methods/any3r/README.md` |
+| 内参输入 vs 输出 | Any3R **必须给光线场**（不给就按 360° 全景读）；它继承的 FOV 头实测输出 39.7°，真值 63.9°，**不能当内参用**。见 `methods/any3r/README.md` |
 | 尺度未知 | 所有前馈方法只恢复相似变换；不要拿「米」去比。需要公制时用 COLMAP 约束或标定尺 |
 | Umeyama 退化 | 帧数少或相机近似共线时对齐会「翻转」（3 帧时旋转误差会突然变 170°+）。至少 7 帧，别用 3 帧下结论 |
 | COLMAP 小样本退化 | 7 张时 3 次里有 1 次退化到 34%（Cholesky 失败），不能当真值 |
@@ -232,16 +234,16 @@ PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main compare
 
 ## 8 交付物 checklist
 
-- [ ] `src/sota_real_3d_reconstruction/baselines/<name>.py` + `cli/baseline.py` 注册 + `viz/unified.py` 加入榜单
-- [ ] `outputs/report_assets/cloud_<name>_<set>.npz`（含内参则自动进标定表）
-- [ ] `docs/methods/<name>/README.md` + `paper/` + `results/` + `data/`（定位 / 方法 / 实测表 / 图 / 优缺点 / 适用 / 复现 / 已知问题）
-- [ ] `docs/surface/<name>/README.md` + `paper/` + `results/` + `data/`（输入点云 / 位姿来源、参数、保真 / 完整 / 外观、耗时、网格质量、局限）
-- [ ] `outputs/surface_<name>_<set>.glb` + 指标 JSON；截图进 `docs/figures/surface/`
+- [ ] `methods/<name>/method.json` + `methods/<name>/adapter.py`（`cli/baseline.py` 注册如走 CLI + `viz/unified.py` 加入榜单）
+- [ ] `methods/<name>/outputs/cloud_<name>_<set>.npz`（含内参则自动进标定表；历史归档在 `methods/<name>/outputs/report_assets/`）
+- [ ] `methods/<name>/README.md` + `paper/` + `results/` + `data/`（定位 / 方法 / 实测表 / 图 / 优缺点 / 适用 / 复现 / 已知问题）
+- [ ] 表面方案同上 `methods/<name>/README.md` + `paper/` + `results/` + `data/`（输入点云 / 位姿来源、参数、保真 / 完整 / 外观、耗时、网格质量、局限）
+- [ ] `methods/<name>/outputs/surface_<set>_<name>_<tag>.glb` + 指标 JSON；截图进 `docs/figures/surface/`
 - [ ] 留出帧清单 + 重渲染脚本（无 GT 的交叉验证）
 - [ ] 根 `README.md`：§0 榜单（若进榜）、§3/§4/§5 表格、§6 选型建议、§8 变更记录
 - [ ] `docs/README.md` 方案表 + `docs/references.md` / `references.bib`
-- [ ] 方案 `results/*.json`（或共享 `docs/metrics/raw/*.json`）、`docs/figures/*` 证据
-- [ ] `pytest tests` 通过；`sota-real-3d-reconstruction evaluate` 复现历史数字
+- [ ] 方案 `methods/<name>/results/*.json` + `metrics.json`（共享 `docs/metrics/raw/summary.json` 由 `report` 生成）、`docs/figures/*` 证据
+- [ ] `pytest tests` 通过；`sota-real-3d-reconstruction info` 列出方案；`evaluate` 复现历史数字
 
 ---
 
@@ -258,6 +260,7 @@ PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main compare
 
 | 日期 | 决策 | 理由 |
 |---|---|---|
+| 2026-12-18 | 方案改为根级自包含目录 `methods/<name>/`（`method.json` + `adapter.py` + `README.md` + `paper/` + `results/` + `data/`），新增 `paths.py` / `registry.py` 与 `info` / `report` 子命令 | 增删方案只需增删一个目录；方案专属指标统一汇总到 `results/metrics.json`；历史结论与数字不变 |
 | 2026-12-07 | 项目定为 **sota_real_3d_reconstruction**（`sota_real` 系列 · 3D 重建方向；原 recon-lab-pipeline） | 流水线命名太泛，改用 `sota_real_<技术方向>` 区分；CLI、包名、环境变量同步更名 |
 | 2026-12-07 | 报告拆为「单方案 + 汇总」 | 避免绑定单一模型，便于长期维护 |
 | 2026-12-07 | Any3R 记为「范围最优、精度次优」 | 针孔 5.12% vs VGGT-Omega 0.29%；但唯一覆盖鱼眼/全景 |

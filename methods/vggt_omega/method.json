@@ -1,0 +1,9 @@
+{
+  "name": "vggt_omega",
+  "display_name": "VGGT-Omega",
+  "stage": "recon",
+  "status": "leaderboard",
+  "license": "研究用途限制（见上游 MODEL_LICENSE）",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

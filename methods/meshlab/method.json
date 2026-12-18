@@ -1,0 +1,9 @@
+{
+  "name": "meshlab",
+  "display_name": "MeshLab Screened Poisson",
+  "stage": "surface",
+  "status": "leaderboard",
+  "license": "GPL-3.0（PyMeshLab / MeshLab）",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

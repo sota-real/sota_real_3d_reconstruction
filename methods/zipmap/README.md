@@ -9,7 +9,7 @@
 | 权重 | `checkpoint_aff_inv.pt` 5.47 GB（HuggingFace `coast01/ZipMap`） |
 | 输入 | 多视图 RGB；**不需要内参 / 位姿** |
 | 输出 | 位姿 · 内参 · 仿射不变深度 · 点云（**无 RGB**） |
-| 适配器 | `src/sota_real_3d_reconstruction/baselines/zipmap.py` |
+| 适配器 | `methods/zipmap/adapter.py` |
 
 ## 方法
 
@@ -25,9 +25,9 @@
 | 7 张 | 0.49% | 0.99° | 0.34° | 0.83° | 0.04% / 0.37% | **1,269,100** | 1.32 s | **0.72 s** |
 
 - 点云：`depth_conf ≥ 0.5` 的像素反投影，外参对齐到第一帧（与官方 demo 一致）；**无 RGB**，统一对比图按高度着色。
-- 内参：fx 3384.6 / fy 3331.1（参考 3430.4，−1.33%），见 [calibration.md](../../calibration.md)。
+- 内参：fx 3384.6 / fy 3331.1（参考 3430.4，−1.33%），见 [calibration.md](../../docs/calibration.md)。
 
-![ZipMap 点云与视锥（14 张）](../../figures/cloud/final_zipmap_images_points_gpu.png)
+![ZipMap 点云与视锥（14 张）](../../docs/figures/cloud/final_zipmap_images_points_gpu.png)
 
 *14 张：254 万点，几何细节最丰富（管道、机柜边缘都更完整），代价是没有颜色。*
 

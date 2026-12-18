@@ -7,7 +7,7 @@
 | 论文 | Global Structure-from-Motion Meets Feedforward Reconstruction（CVPR 2026，arXiv [2605.26103](https://arxiv.org/abs/2605.26103)）· [PDF](paper/GLUEMAP_2605.26103.pdf) |
 | 代码 | <https://github.com/colmap/gluemap>（需自己的环境：Ceres / pybind11 扩展 + 多个 backbone） |
 | 权重 | Pi3 / SALAD / VGGSfM 等 backbone，见上游 `INSTALL.md` |
-| 适配器 | `src/sota_real_3d_reconstruction/baselines/gluemap.py` |
+| 适配器 | `methods/gluemap/adapter.py` |
 | 输入 | 多视图 RGB；不需要内参 / 位姿 |
 | 输出 | 位姿 · COLMAP 内参 · SIFT 稀疏点 |
 
@@ -25,10 +25,10 @@ BA 求解位姿，最后三角化 SIFT 特征得到稀疏点。本项目的做�
 | 7 张 | 0.47% | 2.01° | 0.27° | 0.49% | 0.24% / 2.32% | 12,397 | 10.7 s |
 
 - 耗时含特征提取 / 检索 / 全局 BA（端到端封装），与「纯 forward」不可直接比。
-- 内参由网络分辨率反推，fx 3265.5（−4.80%），是各方案里最不准的，见 [calibration.md](../../../calibration.md)。
+- 内参由网络分辨率反推，fx 3265.5（−4.80%），是各方案里最不准的，见 [calibration.md](../../docs/calibration.md)。
 - 稀疏点带 SIFT 颜色，重投影误差可由 `pycolmap.Reconstruction.compute_mean_reprojection_error()` 直接读取。
 
-![GLUEMAP 稀疏点云（14 张）](../../../figures/cloud/final_gluemap_images_points.png)
+![GLUEMAP 稀疏点云（14 张）](../../docs/figures/cloud/final_gluemap_images_points.png)
 
 *14 张：2.4 万 SIFT 三角化点。几何正确但非常稀疏，不适合直接做表面重建。*
 
@@ -56,11 +56,11 @@ BA 求解位姿，最后三角化 SIFT 特征得到稀疏点。本项目的做�
 ```bash
 # 在 GLUEMAP 自己的环境里跑出 COLMAP 模型（详见 docs/baselines.md）
 python demo.py --config configs/example.yaml --images_path data/images \
-  --write_path outputs/gluemap_images --skip_doppelgangers --coarse_only
+  --write_path methods/gluemap/outputs/gluemap_images --skip_doppelgangers --coarse_only
 
 # 回到本项目：只做评估与截图
 uv run sota-real-3d-reconstruction baseline gluemap \
-  --sparse outputs/gluemap_images/coarse_triangulated --set images --wall 37.4
+  --sparse methods/gluemap/outputs/gluemap_images/coarse_triangulated --set images --wall 37.4
 ```
 
 ## 已知问题

@@ -1,0 +1,9 @@
+{
+  "name": "colmap",
+  "display_name": "COLMAP",
+  "stage": "recon",
+  "status": "leaderboard",
+  "license": "BSD-3-Clause",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

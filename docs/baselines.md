@@ -1,7 +1,7 @@
 # 基线方案接入指南
 
-每个方案一个适配器（`src/sota_real_3d_reconstruction/baselines/<method>.py`），统一输出 `ReconstructionResult`，再走同一套指标与渲染。
-入口：`sota-real-3d-reconstruction baseline <method> ...`。权重统一放 `$SOTA_REAL_3D_RECONSTRUCTION_WEIGHTS`（默认 `weights/`，可软链接到已有目录）。
+每个方案一个自包含目录 `methods/<name>/`（`method.json` + `adapter.py`），适配器统一输出 `ReconstructionResult`，再走同一套指标与渲染。
+入口：`sota-real-3d-reconstruction baseline <method> ...`；`sota-real-3d-reconstruction info` 列出已发现的方案。权重统一放 `$SOTA_REAL_3D_RECONSTRUCTION_WEIGHTS`（默认 `weights/<name>`，可软链接到已有目录）。
 
 | 方案 | 源码引入方式 | 权重 | 独立环境 | 本机状态 |
 |---|---|---|---|---|
@@ -13,8 +13,9 @@
 | [NKSR](#nksr) | 无 PyPI 包，S3 wheel | 无 | **是**（torch 2.0） | ❌ wheel 源不可达 |
 
 源码目录可用环境变量 `SOTA_REAL_3D_RECONSTRUCTION_<NAME>_DIR` 指定（name 中的 `-` 换成 `_`，如 `SOTA_REAL_3D_RECONSTRUCTION_ABOT_RECON_DIR`），
-否则在 `third_party/<name>` 下查找。所有方案跑完都会写 `outputs/report_assets/cloud_<method>_<set>[_tag].npz`
-（含点云、相机中心，可能含内参），`sota-real-3d-reconstruction compare` 与 `sota-real-3d-reconstruction calibration` 会自动纳入。
+否则在 `third_party/<name>` 下查找。所有方案跑完都会写 `methods/<method>/outputs/cloud_<method>_<set>[_tag].npz`
+（含点云、相机中心，可能含内参；旧报告产物归档在 `methods/<method>/outputs/report_assets/`），
+`sota-real-3d-reconstruction compare` 与 `sota-real-3d-reconstruction calibration` 会自动纳入。
 
 ---
 
@@ -28,14 +29,14 @@ scripts/download_weights.sh any3r                              # -> weights/Any3
 # 依赖（主环境已有）：torch>=2.3 einops safetensors pillow huggingface_hub
 
 # 两种相机输入
-uv run sota-real-3d-reconstruction baseline any3r --set all --camera colmap     # 用 outputs/colmap_cameras.json
+uv run sota-real-3d-reconstruction baseline any3r --set all --camera colmap     # 用 methods/colmap/outputs/colmap_cameras.json
 uv run sota-real-3d-reconstruction baseline any3r --set all --camera fov --hfov 84
 ```
 
 - 权重 4.58 GB，**FAIR Noncommercial** 许可；魔搭暂无镜像（2026-12-07 查询为 404），只能走 HuggingFace。
 - 输入 512 长边；`prepare_views` 自动把标定缩放到输入分辨率并合成光线场；不做 EXIF 旋转。
 - 计时：预处理（读图 + 光线场 + 拼画布）与 forward 分开，各取 3 次最小值；额外记录 CUDA 峰值显存。
-- 产物：`cloud_any3r_<set>_{calib,fov}.npz`、`any3r_metrics_<set>_{calib,fov}.json`、`final_any3r_<set>_points_{calib,fov}.png`。
+- 产物：`methods/any3r/outputs/cloud_any3r_<set>_{calib,fov}.npz`、`any3r_metrics_<set>_{calib,fov}.json`、`final_any3r_<set>_points_{calib,fov}.png`。
 
 ## ZipMap
 
@@ -48,8 +49,8 @@ uv pip install --python .venv/bin/python einx hydra-core omegaconf easydict   # 
 uv run sota-real-3d-reconstruction baseline zipmap --set all --device cuda --tag gpu
 ```
 
-- 518 输入、bf16 autocast、TTT 开启（配置见 `baselines/zipmap.py::CONFIG`）；`depth_conf ≥ 0.5` 过滤；无 RGB。
-- 产物：`cloud_zipmap_<set>_gpu.npz`（含内参）、`zipmap_metrics_<set>_gpu.json`。
+- 518 输入、bf16 autocast、TTT 开启（配置见 `methods/zipmap/adapter.py::CONFIG`）；`depth_conf ≥ 0.5` 过滤；无 RGB。
+- 产物：`methods/zipmap/outputs/cloud_zipmap_<set>_gpu.npz`（含内参）、`zipmap_metrics_<set>_gpu.json`。
 
 ## ABot-Recon
 
@@ -78,9 +79,9 @@ GLUEMAP 带 C++/pybind11 扩展并钉死依赖版本（`torch==2.4.1`、`pycolma
 git clone --recurse-submodules https://github.com/colmap/gluemap.git third_party/gluemap
 # 在 GLUEMAP 环境内
 python demo.py --config configs/example.yaml --images_path data/images \
-  --write_path outputs/gluemap_images --skip_doppelgangers --coarse_only
+  --write_path methods/gluemap/outputs/gluemap_images --skip_doppelgangers --coarse_only
 # 回到本项目
-uv run sota-real-3d-reconstruction baseline gluemap --sparse outputs/gluemap_images/coarse_triangulated --set images --wall 37.4
+uv run sota-real-3d-reconstruction baseline gluemap --sparse methods/gluemap/outputs/gluemap_images/coarse_triangulated --set images --wall 37.4
 ```
 
 - `coarse` 目录只有位姿；有点云的是 `coarse_triangulated`（会因 pycolmap/pyceres ABI 停止，但位姿与点已写出）。
@@ -110,7 +111,7 @@ uv pip install --python .venv-nksr/bin/python --index-url https://download.pytor
 uv pip install --python .venv-nksr/bin/python numpy scipy pillow pydantic open3d trimesh
 uv pip install --python .venv-nksr/bin/python \
   -f "https://nksr.s3.ap-northeast-1.amazonaws.com/whl/torch-2.0.0%2Bcu118.html" nksr
-PYTHONPATH=src .venv-nksr/bin/python scripts/run_nksr.py --set images_lite
+PYTHONPATH=src .venv-nksr/bin/python methods/nksr/scripts/run_nksr.py --set images_lite
 ```
 
-不走 `sota-real-3d-reconstruction` 入口（主环境 torch 版本不兼容），细节见 [appendix/surface/nksr/README.md](appendix/surface/nksr/README.md)。
+不走 `sota-real-3d-reconstruction` 入口（主环境 torch 版本不兼容），细节见 [../methods/nksr/README.md](../methods/nksr/README.md)。

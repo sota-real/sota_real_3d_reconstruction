@@ -1,7 +1,7 @@
 # 输入 / 输出契约
 
 所有方案都必须落到同一套对象、同一套坐标约定、同一套产物路径，才能横向比较。
-新接一个方案前先读这一页；单方案细节见 [methods/](methods/) 与 [surface/](surface/)。
+新接一个方案前先读这一页；单方案细节见 [../methods/](../methods/)。
 
 ## 1 统一约定
 
@@ -24,37 +24,39 @@
 
 | 方案 | 输入 | 内参输入 | 位姿输入 | 输出 | 权重 / 许可 | 适配器 |
 |---|---|---|---|---|---|---|
-| **VGGT-Omega** | 多视图 RGB | 否（预测） | 否 | 位姿 · 内参 · 深度 + 置信度 · RGB 点云 | 4.3 GB / 研究限制 | `recon/vggt_omega.py` |
-| **ZipMap** | 多视图 RGB | 否（预测） | 否 | 位姿 · 内参 · 仿射不变深度 · 点云（无 RGB） | 5.47 GB / 见上游 | `baselines/zipmap.py` |
-| **Any3R** | 多视图 RGB + **光线场** | **是**（COLMAP 标定或猜 FOV） | 否 | 位姿 · 沿光线深度 · RGB 点云；**不输出可用内参** | 4.58 GB / **FAIR Noncommercial** | `baselines/any3r.py` |
-| **COLMAP** | 多视图 RGB | 否（BA 标定） | 否 | 位姿 · 内参 + 畸变 · 稀疏点（RGB）· track / 重投影 | 无 / BSD | `recon/colmap.py` |
-| **GLUEMAP** | 多视图 RGB | 否 | 否 | 位姿 · COLMAP 内参 · SIFT 稀疏点 | 多个 backbone / 见上游 | `baselines/gluemap.py` |
-| **ABot-Recon** | 多视图 RGB | 否 | 否 | 位姿 · 点云（无 RGB）；**不输出内参** | 3.8 GB / 见上游 | `baselines/abot.py` |
-| **DA3** | 多视图 RGB | 否（预测） | 否 | 深度 + 置信度 · 位姿 · 内参 · 点云 | 1.64 GB / 见上游 | `baselines/da3.py` |
+| **VGGT-Omega** | 多视图 RGB | 否（预测） | 否 | 位姿 · 内参 · 深度 + 置信度 · RGB 点云 | 4.3 GB / 研究限制 | `methods/vggt_omega/adapter.py` |
+| **ZipMap** | 多视图 RGB | 否（预测） | 否 | 位姿 · 内参 · 仿射不变深度 · 点云 （无 RGB） | 5.47 GB / 见上游 | `methods/zipmap/adapter.py` |
+| **Any3R** | 多视图 RGB + **光线场** | **是**（COLMAP 标定或猜 FOV） | 否 | 位 姿 · 沿光线深度 · RGB 点云；**不输出可用内参** | 4.58 GB / **FAIR Noncommercial** | `methods/any3r/adapter.py` |
+| **COLMAP** | 多视图 RGB | 否（BA 标定） | 否 | 位姿 · 内参 + 畸变 · 稀疏点（RGB）· track / 重投影 | 无 / BSD | `methods/colmap/adapter.py` |
+| **GLUEMAP** | 多视图 RGB | 否 | 否 | 位姿 · COLMAP 内参 · SIFT 稀疏点 | 多个 backbone / 见上游 | `methods/gluemap/adapter.py` |
+| **ABot-Recon** | 多视图 RGB | 否 | 否 | 位姿 · 点云（无 RGB）；**不输出内参** | 3.8 GB / 见上游 | `methods/abot/adapter.py` |
+| **DA3** | 多视图 RGB | 否（预测） | 否 | 深度 + 置信度 · 位姿 · 内参 · 点云 | 1.64 GB / 见上游 | `methods/da3/adapter.py` |
 
 > 标定环节只有 COLMAP（BA，参考）与 VGGT-Omega（前馈预测）进入主表；ZipMap 作为前馈预测的次优参考。
 > Any3R 的内参是**输入**，不参与「预测内参」排名。
 
 ### 表面 / 网格
 
-| 方案 | 输入 | 输出 |
-|---|---|---|
-| **PyMeshLab Screened Poisson** | 点云 + 颜色 + 相机光心（定法线朝向） | 网格（顶点色）+ 指标 JSON / GLB |
-| **Open3D Poisson** | 点云 + 法线 | 网格 + GLB |
-| **TSDF（Uniform / VBGL）** | `CameraView` 的位姿 + 深度 + 内参 + 包围盒 / voxel | 网格 + GLB |
-| **NKSR** | 点云 + 法线 | 网格（本机未实测） |
+| 方案 | 输入 | 输出 | 适配器 |
+|---|---|---|---|
+| **PyMeshLab Screened Poisson** | 点云 + 颜色 + 相机光心（定法线朝向） | 网格（顶点色）+ 指标 JSON / GLB | `methods/meshlab/adapter.py` |
+| **Open3D Poisson** | 点云 + 法线 | 网格 + GLB | `methods/poisson/adapter.py` |
+| **TSDF（Uniform / VBGL）** | `CameraView` 的位姿 + 深度 + 内参 + 包围盒 / voxel | 网格 + GLB | `methods/tsdf/adapter.py` |
+| **NKSR** | 点云 + 法线 | 网格（本机未实测） | `methods/nksr/adapter.py` |
 
 ## 3 产物路径
 
 | 产物 | 路径 | 说明 |
 |---|---|---|
-| 逐方法点云 | `outputs/report_assets/cloud_<method>_<set>[_tag].npz` | 点云 + 相机中心，可能含内参 |
-| 逐方法指标 | `outputs/report_assets/<method>_metrics_<set>[_tag].json` | 位姿 / 点云 / 点→面 |
-| 标定汇总 | `outputs/calibration.json` · `outputs/colmap_cameras.json` | 内参表与 Any3R 标定输入 |
-| 纯推理计时 | `outputs/timing_*.json` | 3 次最小值 |
-| 表面网格 | `outputs/surface_<set>_<method>_<roi>.glb` | 可在 MeshLab / 浏览器打开 |
-| 表面指标 | `outputs/surface_roi_<roi>_metrics.json` | 点→面中位 / p90 |
-| 归档证据 | `docs/metrics/raw/*.json` | 报告引用的原始数据 |
+| 共享缓存 | `outputs/cache/recon_cache.pkl` | 重建结果缓存（VGGT-Omega / COLMAP） |
+| 逐方法点云 | `methods/<method>/outputs/cloud_<method>_<set>[_tag].npz` | 点云 + 相机中心，可能含内参（旧报告产物归档在 `methods/<method>/outputs/report_assets/`） |
+| 逐方法指标 | `methods/<method>/outputs/<method>_metrics_<set>[_tag].json` | 位姿 / 点云 / 点→面 |
+| 标定汇总 | `outputs/calibration.json` · `methods/colmap/outputs/colmap_cameras.json` | 内参表与 Any3R 标定输入 |
+| COLMAP 工作区 | `methods/colmap/outputs/colmap_sparse/` | 稀疏模型（database / images / sparse） |
+| 纯推理计时 | `methods/vggt_omega/outputs/timing_vggt.json` | 3 次最小值 |
+| 表面网格 | `methods/<method>/outputs/surface_<set>_<method>_<roi>.glb` | 可在 MeshLab / 浏览器打开 |
+| 表面指标 | `outputs/surface_roi_<roi>_metrics.json`（共享）· `methods/<method>/results/metrics.json` | 点→面中位 / p90 |
+| 归档证据 | `methods/*/results/metrics.json` · `docs/metrics/raw/*.json` | 报告引用的原始数据；`report` 生成 `docs/metrics/raw/summary.json` |
 | 报告截图 | `docs/figures/{data,pose,cloud,surface}/` | 报告里引用的图 |
 
 ## 4 新增方案时必须回答

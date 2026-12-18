@@ -14,6 +14,20 @@ import numpy as np
 
 from sota_real_3d_reconstruction.surface.common import clean_mesh, recolor_mesh, trim_far_geometry
 
+METHOD = "meshlab"
+DISPLAY_NAME = "MeshLab Screened Poisson"
+CONFIG = {
+    "depth": 11,
+    "samplespernode": 3.0,
+    "pointweight": 4.0,
+    "scale": 1.1,
+    "outlier_prop": 0.0,
+    "knearest": 32,
+    "iters": 8,
+    "trim_factor": 0.015,
+    "min_component_area": 0.02,
+}
+
 
 def _to_open3d(me):
     """pymeshlab Mesh -> open3d TriangleMesh，丢弃非有限顶点并重排面索引。"""
@@ -109,3 +123,8 @@ def rimls_mesh(points: np.ndarray, colors: np.ndarray, viewpos, filterscale: flo
     mesh = _to_open3d(ms.current_mesh())
     recolor_mesh(mesh, points, colors)
     return clean_mesh(mesh)
+
+
+def run(points: np.ndarray, colors: np.ndarray, viewpos, **kwargs):
+    """注册表统一入口：默认参数等同 :func:`mlab_poisson`。"""
+    return mlab_poisson(points, colors, viewpos, **kwargs)

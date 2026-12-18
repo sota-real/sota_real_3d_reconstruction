@@ -1,4 +1,4 @@
-"""基线适配器的公共部分：参考重建、数据集、结果组装、点云导出与截图。"""
+"""方案适配器的公共部分：参考重建、数据集、结果组装、点云导出与截图。"""
 
 from __future__ import annotations
 
@@ -10,7 +10,9 @@ import numpy as np
 
 from sota_real_3d_reconstruction.io import load_cache, save_cloud, save_json
 from sota_real_3d_reconstruction.metrics.pose import evaluate_result, format_pose_line, reference_index
-from sota_real_3d_reconstruction.paths import OUTPUT_DIR, WEIGHTS_DIR, baseline_code_dir, sample_images, weights_subdir
+from sota_real_3d_reconstruction.paths import (
+    OUTPUT_DIR, WEIGHTS_DIR, baseline_code_dir, method_outputs_dir, sample_images, weights_subdir,
+)
 from sota_real_3d_reconstruction.types import CameraView, ReconstructionResult, camera_centers
 
 
@@ -125,7 +127,10 @@ class Timer:
         self.seconds = time.perf_counter() - self.t0
 
 
-def default_out_dir() -> Path:
+def default_out_dir(method: str | None = None) -> Path:
+    """方案默认产物目录：``methods/<method>/outputs``；未指定方法时回退共享 ``outputs/report_assets``。"""
+    if method:
+        return method_outputs_dir(method)
     return OUTPUT_DIR / "report_assets"
 
 

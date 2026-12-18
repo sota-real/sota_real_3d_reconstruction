@@ -1,14 +1,26 @@
 """项目内固定路径。全部可用环境变量覆盖，便于换机器 / 换权重目录。
 
-环境变量：
-    SOTA_REAL_3D_RECONSTRUCTION_OUTPUT      运行产物根目录（默认 ``<项目>/outputs``）
-    SOTA_REAL_3D_RECONSTRUCTION_CACHE       重建缓存 pickle（默认 ``<OUTPUT>/cache/recon_cache.pkl``）
-    SOTA_REAL_3D_RECONSTRUCTION_WEIGHTS     第三方权重根目录（默认 ``<项目>/weights``）
-    SOTA_REAL_3D_RECONSTRUCTION_VGGT_CKPT   VGGT-Omega 权重（默认 ``<WEIGHTS>/vggt-omega/vggt_omega_1b_512.pt``）
+目录契约（详见 AGENTS.md §4）：
+- 共享数据 ``data/``、共享文档 ``docs/``、公共代码 ``src/``；
+- 每个方案一个自包含目录 ``methods/<name>/``（adapter.py / method.json / README / paper / results /
+  data / outputs / weights 都在里面）。
+
+环境变量（前缀 ``SOTA_REAL_3D_RECONSTRUCTION``）：
+    ..._OUTPUT      共享运行产物根目录（默认 ``<项目>/outputs``）
+    ..._OUTPUTS     覆盖各方案运行产物根目录（默认 ``methods/<name>/outputs``）
+    ..._CACHE       重建缓存 pickle（默认 ``<OUTPUT>/cache/recon_cache.pkl``）
+    ..._WEIGHTS     第三方权重根目录（默认 ``<项目>/weights``，各方案权重为其子目录）
+    ..._VGGT_CKPT   VGGT-Omega 权重（默认 ``<WEIGHTS>/vggt-omega/vggt_omega_1b_512.pt``）
 """
+
+from __future__ import annotations
 
 import os
 from pathlib import Path
+
+ENV_PREFIX = "SOTA_REAL_3D_RECONSTRUCTION"
+# 方案目录 / method.json.name 必须匹配的命名规范（snake_case，可作 Python 标识符）
+METHOD_NAME_PATTERN = r"^[a-z][a-z0-9_]*$"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]          # src/sota_real_3d_reconstruction/paths.py -> 项目根
 DATA_DIR = PROJECT_ROOT / "data"
@@ -23,6 +35,58 @@ VGGT_CHECKPOINT = Path(os.environ.get(
 # 两个固定数据集：14 张全量 / 7 帧 lite 子集（scripts/make_lite.py 生成）
 SET_NAMES = ("images", "images_lite")
 IMAGE_SUFFIXES = (".jpg", ".jpeg", ".JPG", ".JPEG", ".png", ".PNG")
+
+
+def docs_dir() -> Path:
+    return DOCS_DIR
+
+
+def figures_dir() -> Path:
+    return DOCS_DIR / "figures"
+
+
+def metrics_dir() -> Path:
+    return DOCS_DIR / "metrics" / "raw"
+
+
+def methods_dir() -> Path:
+    """所有方案目录的根：``methods/<name>/``。"""
+    return PROJECT_ROOT / "methods"
+
+
+def method_dir(name: str) -> Path:
+    return methods_dir() / name
+
+
+def method_outputs_dir(name: str) -> Path:
+    """方案运行产物目录（默认 ``methods/<name>/outputs``，已 gitignore）。"""
+    value = os.environ.get(f"{ENV_PREFIX}_OUTPUTS")
+    base = Path(value).expanduser() if value else methods_dir()
+    return base / name / "outputs" if value else method_dir(name) / "outputs"
+
+
+def method_weights_dir(name: str) -> Path:
+    """方案权重目录：本项目的权重统一放在共享 ``weights/<name>``（大文件软链，env ``..._WEIGHTS`` 覆盖）。"""
+    return WEIGHTS_DIR / name
+
+
+def method_results_dir(name: str) -> Path:
+    """方案指标归档目录（默认 ``methods/<name>/results``，入库，report 的唯一输入）。"""
+    return method_dir(name) / "results"
+
+
+def all_method_outputs_dirs() -> list[Path]:
+    """已存在方案目录的产物目录列表（供 calibration / compare 等扫描 npz）。"""
+    base = methods_dir()
+    if not base.is_dir():
+        return []
+    return [method_outputs_dir(p.name) for p in sorted(base.iterdir())
+            if p.is_dir() and not p.name.startswith("_")]
+
+
+def shared_outputs_dir() -> Path:
+    """跨方案共享缓存 / 中间产物目录（默认 ``<项目>/outputs``，env ``..._OUTPUT`` 覆盖）。"""
+    return OUTPUT_DIR
 
 
 def set_dir(set_name: str) -> Path:
@@ -52,4 +116,4 @@ def baseline_code_dir(name: str) -> Path | None:
 
 
 def weights_subdir(name: str) -> Path:
-    return WEIGHTS_DIR / name
+    return method_weights_dir(name)

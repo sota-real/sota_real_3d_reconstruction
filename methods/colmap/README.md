@@ -9,7 +9,7 @@
 | 权重 | 无 |
 | 输入 | 多视图 RGB；**不需要内参 / 位姿**（自带 BA 标定） |
 | 输出 | 位姿 · 内参 + 畸变 · 稀疏点（RGB）· track / 重投影误差 |
-| 适配器 | `src/sota_real_3d_reconstruction/recon/colmap.py` |
+| 适配器 | `methods/colmap/adapter.py` |
 
 ## 方法
 
@@ -27,11 +27,11 @@ SIFT 特征 + exhaustive matching → 两视图几何（本数据接近平面，
 **稳定性**：7 张重复 3 次，2 次稳定（0.03% / 0.07°），**1 次退化**（34% / 72.6°，仅 1,757 点，Cholesky 失败）。
 所以 7 张的 COLMAP 结果不能当成真值，只用来交叉验证前馈模型。
 
-![COLMAP 稀疏点云（14 张）](../../figures/cloud/final_images_colmap_points.png)
+![COLMAP 稀疏点云（14 张）](../../docs/figures/cloud/final_images_colmap_points.png)
 
 *14 张：3,345 个稀疏点 + 视锥。*
 
-![VGGT-Omega 与 COLMAP 对齐叠加](../../figures/pose/final_images_aligned_overlay.png)
+![VGGT-Omega 与 COLMAP 对齐叠加](../../docs/figures/pose/final_images_aligned_overlay.png)
 
 *对齐叠加：绿 = COLMAP 点 1% 轨迹跨度内有 VGGT-Omega 点（94.6%），红 = 更远。*
 

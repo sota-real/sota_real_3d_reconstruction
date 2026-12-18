@@ -1,0 +1,9 @@
+{
+  "name": "nksr",
+  "display_name": "NKSR",
+  "stage": "surface",
+  "status": "appendix",
+  "license": "NVIDIA Source Code License（见上游 LICENSE.txt）",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}

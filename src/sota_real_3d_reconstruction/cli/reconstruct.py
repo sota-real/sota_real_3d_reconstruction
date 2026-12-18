@@ -6,8 +6,7 @@ import argparse
 import time
 from pathlib import Path
 
-from sota_real_3d_reconstruction.paths import DATA_DIR, OUTPUT_DIR, SET_NAMES, VGGT_CHECKPOINT, sample_images
-from sota_real_3d_reconstruction.surface.poisson import poisson_mesh
+from sota_real_3d_reconstruction.paths import DATA_DIR, SET_NAMES, VGGT_CHECKPOINT, method_outputs_dir, sample_images
 from sota_real_3d_reconstruction.types import ReconstructionResult
 from sota_real_3d_reconstruction.viz.open3d_viz import export_glb, render_open3d
 
@@ -38,7 +37,7 @@ def resolve_images(args) -> list[Path]:
 
 
 def run(args) -> None:
-    from sota_real_3d_reconstruction.recon import reconstruct_with_colmap, reconstruct_with_vggt
+    from sota_real_3d_reconstruction.registry import load_adapter
 
     images = [str(p) for p in resolve_images(args)]
     if not images:
@@ -51,12 +50,13 @@ def run(args) -> None:
     if args.method in ("both", "vggt"):
         print("\n[VGGT-Omega] 前馈推理 ...")
         start = time.perf_counter()
-        results["vggt"] = reconstruct_with_vggt(images, checkpoint=args.checkpoint, device=args.device)
+        results["vggt"] = load_adapter("vggt_omega").reconstruct_with_vggt(
+            images, checkpoint=args.checkpoint, device=args.device)
         print(f"  完成，用时 {time.perf_counter() - start:.1f}s（含加载与预处理，非报告计时口径）")
     if args.method in ("both", "colmap"):
         print("\n[COLMAP] 增量式 SfM ...")
         start = time.perf_counter()
-        results["colmap"] = reconstruct_with_colmap(images)
+        results["colmap"] = load_adapter("colmap").reconstruct_with_colmap(images)
         print(f"  完成，用时 {time.perf_counter() - start:.1f}s")
 
     for name, result in results.items():
@@ -65,12 +65,14 @@ def run(args) -> None:
         if args.surface:
             print(f"[{name}] Open3D Poisson 表面重建（depth={args.poisson_depth}）...")
             start = time.perf_counter()
-            mesh = poisson_mesh(result, poisson_depth=args.poisson_depth)
+            mesh = load_adapter("poisson").poisson_mesh(result, poisson_depth=args.poisson_depth)
             print(f"  完成，用时 {time.perf_counter() - start:.1f}s")
         if args.glb is not None:
             glb_path = Path(args.glb)
             if glb_path == Path("auto"):
-                glb_path = OUTPUT_DIR / f"reconstruction_{name}.glb"
+                method_name = {"vggt": "vggt_omega", "colmap": "colmap"}[name]
+                glb_path = method_outputs_dir(method_name) / f"reconstruction_{name}.glb"
+                glb_path.parent.mkdir(parents=True, exist_ok=True)
             elif glb_path.suffix.lower() != ".glb":
                 glb_path = glb_path.with_suffix(".glb")
             print(f"[{name}] 导出 GLB ...")

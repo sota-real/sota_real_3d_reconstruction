@@ -1,0 +1,9 @@
+{
+  "name": "gluemap",
+  "display_name": "GLUEMAP",
+  "stage": "recon",
+  "status": "appendix",
+  "license": "BSD-3-Clause",
+  "paper": "paper/README.md",
+  "adapter": "adapter.py"
+}
