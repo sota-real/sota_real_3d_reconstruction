@@ -122,6 +122,7 @@ PYTHONPATH=src "$PY" -m sota_real_3d_reconstruction.cli.main compare
 
 | 维度 | 指标 | 备注 |
 |---|---|---|
+| 输入来源 | 几何来自哪个上游方案（位姿 / 深度 / 点云）、哪套数据、哪份点集（全像素反投影 / 导出预算 / ROI 裁剪） | 换上游就不是同一比较；报告表格与 `methods/<name>/README.md` 必须写明（当前基线全部为 VGGT-Omega） |
 | 保真 | 输入点 → 表面距离 中位 / p90（% 轨迹跨度） | 已有 `metrics/surface.py::surface_fit_stats` |
 | 完整 | 表面 → 输入点距离、开放边界长度、孔洞占比 | 单侧观测看不到背面，必须分「观测覆盖区 / 生成区」报 |
 | 外观 | 留出帧重渲染 PSNR / SSIM / LPIPS | 没有 GT 网格时的交叉验证；留出帧不得参与重建或优化 |

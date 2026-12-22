@@ -7,7 +7,7 @@
 | 方法 | Poisson Surface Reconstruction（Kazhdan et al. 2006） |
 | 实现 | `open3d.geometry.TriangleMesh.create_from_point_cloud_poisson` |
 | 代码 | `methods/poisson/adapter.py` |
-| 输入 | 点云 + 法线（无需颜色） |
+| 输入 | **VGGT-Omega**（`images_lite` 7 张）32 万导出预算点云 `result.points`（363,419 点，全场景）+ 法线（朝最近相机）；ROI 对比图只是从裁剪相机渲染同一张网格 |
 | 输出 | 网格 + GLB + 点→面指标 |
 
 ## 两条用法
@@ -19,7 +19,7 @@
 
 法线朝向：对每个点找最近相机中心（向量化），把法线翻到朝向相机的一侧。
 
-## 实测（管道 ROI，223,831 点）
+## 实测（管道 ROI 视角；输入 VGGT-Omega 7 张导出点云 363,419 点，全场景重建）
 
 | 指标 | 数值 |
 |---|---|

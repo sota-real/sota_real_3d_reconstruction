@@ -8,7 +8,7 @@
 | 实现 | `pymeshlab`（MeshLab 2025.7 官方绑定，`uv sync --extra meshlab`） |
 | 权重 | 无 |
 | 代码 | `methods/meshlab/adapter.py::mlab_poisson` |
-| 输入 | 点云 + 颜色 + 相机光心（法线朝向） |
+| 输入 | **VGGT-Omega**（`images_lite` 7 张）预测位姿 + 预测深度 → 全像素反投影点云（每视角去掉置信度最低 20%）+ 颜色 + 相机光心（法线朝向）；ROI 只取裁剪区域内 223,831 点 |
 | 输出 | 网格（顶点色）+ GLB + 点→面指标 |
 
 ## 管线
@@ -30,7 +30,7 @@
 - **必须裁壳**：Poisson 在开放边界处封口，近景会出现一层「塑料膜」。按「到点云距离 / bbox 对角线」裁剪最稳。
 - `samplespernode=2` + `pointweight=6` 是为了**不让细管道被糊掉**；`depth=10` 是细节与耗时的平衡点。
 
-## 实测（管道 ROI，223,831 点）
+## 实测（管道 ROI；输入 VGGT-Omega 7 张，ROI 内 223,831 点）
 
 | 指标 | 数值 |
 |---|---|
@@ -38,14 +38,14 @@
 | 点→表面距离 p90 | **0.07%** |
 | 顶点 / 面 | 380k / 763k |
 | 耗时 | 292 s（CPU；同参数另一次 104 s，随机器负载波动） |
-| 全场景（7 张，34 万点） | 350k 面，点→表面中位 0.02% |
+| 全场景（输入 VGGT-Omega 7 张反投影点云，34 万点） | 350k 面，点→表面中位 0.02% |
 
 对比一行（同 ROI）：Open3D Poisson 0.03% / 0.09%（6.5 s）、TSDF 0.04% / 0.09%（0.35 s）、VBGL 0.05% / 0.36%（4.2 s）、RIMLS 0.04% / **1.08%**（已弃用）。
 注意 PyMeshLab 版只用 ROI 内的点建面，因此「全场景点→表面」对它无意义（4.92%），比较一律看 ROI 列。
 
 ![管道区域四联对比](../../docs/figures/surface/pipes_view_compare.png)
 
-*照片视角：原图 / 点云 / Open3D Poisson（旧）/ TSDF / PyMeshLab。旧 Poisson 把管道与墙面之间的缝填平了。*
+*照片视角：原图 / 点云 / Open3D Poisson（旧）/ TSDF / PyMeshLab。点云列与三种表面的几何输入都是 VGGT-Omega 位姿 + 深度。旧 Poisson 把管道与墙面之间的缝填平了。*
 
 ![管道特写三联](../../docs/figures/surface/pipes_hero_compare.png)
 
@@ -53,7 +53,7 @@
 
 ![全场景](../../docs/figures/surface/mlab_images_lite_full.png)
 
-*7 张全场景（350k 面）。*
+*7 张全场景（350k 面；输入 VGGT-Omega 7 张的位姿 + 深度）。*
 
 ## 参数表
 

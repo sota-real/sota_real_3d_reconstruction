@@ -7,7 +7,7 @@
 | 方法 | Truncated Signed Distance Function 融合（Curless & Levoy 1996） |
 | 实现 | Open3D 0.20：legacy `UniformTSDFVolume` / Tensor `VoxelBlockGrid` |
 | 代码 | `methods/tsdf/adapter.py` |
-| 输入 | `CameraView` 的位姿 + 深度 + 内参 + 包围盒 / voxel |
+| 输入 | **VGGT-Omega**（`images_lite` 7 张）预测位姿 + 预测深度 + 预测内参（`CameraView`）+ 包围盒 / voxel；深度图直接 RGB-D 积分，不经点云 |
 | 输出 | 网格 + GLB + 点→面指标 |
 
 ## 两种实现
@@ -19,10 +19,10 @@
 
 注：Open3D 0.20 的 `ScalableTSDFVolume` 对本数据的积分结果为空，因此 legacy 版用 `UniformTSDFVolume` + 显式包围盒。
 
-输入是 `recon/rgbd.py::build_rgbd()`：颜色缩放到深度分辨率、置信度低于 20% 分位的深度置 0（无效）、
+输入是 VGGT-Omega 缓存经 `recon/rgbd.py::build_rgbd()` 组装的 RGB-D：颜色缩放到深度分辨率、置信度低于 20% 分位的深度置 0（无效）、
 `depth_trunc = 99.5% 分位 × 1.2`。体素默认由「深度图 1 像素在该区域的实际尺度」自动估计（管道直径约 27 px）。
 
-## 实测（管道 ROI，223,831 点）
+## 实测（管道 ROI；输入 VGGT-Omega 7 张深度图，ROI 内对应 223,831 深度点）
 
 | 实现 | 点→表面 中位 / p90 | 顶点 / 面 | 耗时 |
 |---|---|---|---|

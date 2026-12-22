@@ -57,6 +57,8 @@ methods/<name>/
 | Open3D Poisson | 隐式（Poisson） | 保真第二、快速预览 | [../methods/poisson/](../methods/poisson/) |
 | TSDF（Uniform / VoxelBlockGrid） | 体素融合 | 速度第一（0.35 s） | [../methods/tsdf/](../methods/tsdf/) |
 
+> 三个方案的几何输入均为 **VGGT-Omega**（`images_lite` 7 张的预测位姿 + 深度），比的是表面算法本身。
+
 ### 附录与上游
 
 - 落选 / 未实测：[appendix/README.md](appendix/README.md)（GLUEMAP、ABot-Recon、DA3、NKSR）

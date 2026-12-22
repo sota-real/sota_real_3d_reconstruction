@@ -13,7 +13,7 @@ def render_points(P: np.ndarray, C8: np.ndarray, R, t, K, W: int, H: int,
                   radius: int = 2, ss: int = 2, bg: float = 0.78) -> np.ndarray:
     """方形点元光栅化，返回 (H,W,3) float [0,1]。
 
-    ss 倍超采样；远->近排序后每个像素取最近点（``np.unique`` 首次出现）；再 LANCZOS 缩回 W×H。
+    ss 倍超采样；近->远排序后每个像素取最近点（``np.unique`` 首次出现）；再 LANCZOS 缩回 W×H。
     """
     Ws, Hs = W * ss, H * ss
     Ks = np.asarray(K, np.float64).copy()
@@ -26,7 +26,7 @@ def render_points(P: np.ndarray, C8: np.ndarray, R, t, K, W: int, H: int,
     ok &= (px >= 0) & (px < Ws) & (py >= 0) & (py < Hs)
     px, py, z = px[ok], py[ok], z[ok]
     col = np.asarray(C8)[ok].astype(np.float32) / 255.0
-    order = np.argsort(-z, kind="stable")                    # 远 -> 近，近的覆盖远的
+    order = np.argsort(z, kind="stable")                     # 近 -> 远：np.unique 取首次出现，即最近的点
     px, py, col = px[order], py[order], col[order]
     offs = np.arange(-radius, radius + 1)
     dx, dy = np.meshgrid(offs, offs)

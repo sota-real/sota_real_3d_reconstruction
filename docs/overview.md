@@ -43,7 +43,7 @@ data/<set>/*.JPG
    ├─► 相机标定 ── COLMAP BA（参考）· VGGT-Omega（预测）· Any3R（内参输入）
    ├─► 相机位姿 ── VGGT-Omega · ZipMap · Any3R · COLMAP
    ├─► 点云 ────── 深度反投影 / 稀疏三角化 / 世界点
-   ├─► 稠密表面 ── PyMeshLab Screened Poisson · Open3D Poisson · TSDF
+   ├─► 稠密表面 ── 输入 VGGT-Omega 位姿 + 深度 → PyMeshLab Screened Poisson · Open3D Poisson · TSDF
    └─► 评估 ────── Umeyama 对齐 · 位姿 / 点云 / 点→面指标 · 统一对比图 · GLB
 ```
 

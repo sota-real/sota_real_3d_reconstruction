@@ -37,6 +37,8 @@
 
 ### 表面 / 网格
 
+> 本机实测的三个方案（PyMeshLab / Open3D Poisson / TSDF）几何输入全部来自 **VGGT-Omega**（`images_lite` 7 张的预测位姿 + 深度）；下表「输入」是各适配器的抽象接口，具体上游方案、数据集与点集必须在报告表格与 `methods/<name>/README.md` 写明。
+
 | 方案 | 输入 | 输出 | 适配器 |
 |---|---|---|---|
 | **PyMeshLab Screened Poisson** | 点云 + 颜色 + 相机光心（定法线朝向） | 网格（顶点色）+ 指标 JSON / GLB | `methods/meshlab/adapter.py` |

@@ -18,8 +18,8 @@
 | 位姿精度（针孔，14 张） | **VGGT-Omega** 0.29% / 0.40° | ZipMap 2.04% / 0.90° | 精度优先 VGGT-Omega；长序列 / 要稠密点云用 ZipMap |
 | 速度 / 相机覆盖 | **Any3R** 0.77 s，针孔→鱼眼→全景 | VGGT-Omega 1.09 s（仅针孔） | 非针孔镜头只能选 Any3R |
 | 点云密度 | **ZipMap** 2,538,200 | Any3R 1,955,425（带 RGB） | 要颜色选 Any3R / VGGT-Omega |
-| 稠密表面（保真） | **PyMeshLab Screened Poisson** 0.01% / 0.07% | Open3D Poisson 0.03% / 0.09% | 离线出图用 Poisson |
-| 稠密表面（速度） | **Open3D TSDF** 0.04% / 0.09%，**0.35 s** | VoxelBlockGrid 0.05% / 0.36%，4.2 s | 秒级 / 增量融合 |
+| 稠密表面（保真） | **PyMeshLab Screened Poisson** 0.01% / 0.07% | Open3D Poisson 0.03% / 0.09% | 离线出图用 Poisson；输入为 VGGT-Omega 位姿 + 深度 |
+| 稠密表面（速度） | **Open3D TSDF** 0.04% / 0.09%，**0.35 s** | VoxelBlockGrid 0.05% / 0.36%，4.2 s | 秒级 / 增量融合；输入同上 |
 | 网格完整性（单侧补全） | **尚无基线** | 候选 AnchorComplete | 现有方法只重建可见面，不能声称「完整重建」 |
 
 > 本页每个环节只保留**按用途分档的前两名**。全部方案位于根级 [methods/](methods/)（每个方案自包含 `method.json` + `adapter.py` + `README.md` + `paper/` + `results/` + `data/`）；GLUEMAP、ABot-Recon、DA3、NKSR 等未进榜 / 未实测方案索引见
@@ -131,14 +131,16 @@ Intel i9-14900KF（32 线程）+ RTX 3090 24 GB；Python 3.12；torch 2.15 + cu1
 
 ## 5 环节四：表面重建
 
-管道 ROI（DSC_0636.JPG 裁剪区域，223,831 个深度点）上的结果：
+**输入来源（本节所有网格相同）**：几何全部来自 **VGGT-Omega** 在 `images_lite`（7 张）上的预测位姿 + 预测内参 + 逐视角深度（缓存 `outputs/cache/recon_cache.pkl`），每个视角先去掉置信度最低 20% 的深度像素；**没有用** COLMAP / ZipMap / Any3R 的输出。各方案只是把这份深度变成面的方式不同（见「几何输入」列），所以本节比的是**表面算法本身**，不是上游重建方案。
 
-| 方案 | 类型 | 实现 | 点→表面 中位 | p90 | 顶点 / 面 | 耗时 | 近景可用 |
+管道 ROI（DSC_0636.JPG 裁剪区域）上的结果：
+
+| 方案 | 类型 / 实现 | 几何输入（均为 VGGT-Omega，7 张） | 点→表面 中位 | p90 | 顶点 / 面 | 耗时 | 近景可用 |
 |---|---|---|---:|---:|---:|---:|---|
-| **PyMeshLab Screened Poisson** | 隐式 Poisson | MeshLab 2025.7 | **0.01%** | **0.07%** | 380k / 763k | 292 s¹ | ✅ 最佳 |
-| Open3D Poisson（优化版） | 隐式 Poisson | Open3D 0.20 | 0.03% | 0.09% | 90k / 180k | ~6.5 s | ⚠️ 管道缝隙被填平 |
-| Open3D TSDF | 体素融合 | UniformTSDF | 0.04% | 0.09% | 114k / 205k | **0.35 s** | ✅ 保留缝隙 |
-| Open3D VoxelBlockGrid | 稀疏 TSDF | 0.20 Tensor API | 0.05% | 0.36% | 118k / 222k | 4.2 s | ⚠️ 块边界有孔 |
+| **PyMeshLab Screened Poisson** | 隐式 Poisson · MeshLab 2025.7 | ROI 内全像素反投影点 223,831 个 + 颜色；法线朝 DSC_0636 光心 | **0.01%** | **0.07%** | 380k / 763k | 292 s¹ | ✅ 最佳 |
+| Open3D Poisson（优化版） | 隐式 Poisson · Open3D 0.20 | §4 那份 32 万导出预算点云（全场景重建，再从裁剪相机渲染） | 0.03% | 0.09% | 90k / 180k | ~6.5 s | ⚠️ 管道缝隙被填平 |
+| Open3D TSDF | 体素融合 · UniformTSDF | 7 张深度图 + 位姿直接 RGB-D 积分（不经点云） | 0.04% | 0.09% | 114k / 205k | **0.35 s** | ✅ 保留缝隙 |
+| Open3D VoxelBlockGrid | 稀疏 TSDF · 0.20 Tensor API | 同 TSDF（深度图 + 位姿） | 0.05% | 0.36% | 118k / 222k | 4.2 s | ⚠️ 块边界有孔 |
 
 > MeshLab RIMLS（p90 1.08%，表面破碎，已弃用）与 NKSR（wheel 源不可达，未实测）见 [docs/appendix/](docs/appendix/) 与
 > [methods/meshlab/](methods/meshlab/) 的「已弃用」小节。
@@ -157,22 +159,23 @@ Intel i9-14900KF（32 线程）+ RTX 3090 24 GB；Python 3.12；torch 2.15 + cu1
 
 ![管道区域四联对比](docs/figures/surface/pipes_view_compare.png)
 
-*图 5　照片相机视角、同一裁剪区域：原图 / 点云 / Open3D Poisson（旧）/ TSDF / PyMeshLab Screened Poisson。旧 Poisson 把管道与墙面之间的缝隙填平，PyMeshLab 版保留了缝。*
+*图 5　照片相机视角、同一裁剪区域：原图 / 点云 / Open3D Poisson（旧）/ TSDF / PyMeshLab Screened Poisson。点云列是 VGGT-Omega 7 视角全像素反投影（ROI 内 22 万点）；三种表面都由这份 VGGT-Omega 位姿 + 深度重建。旧 Poisson 把管道与墙面之间的缝隙填平，PyMeshLab 版保留了缝。*
 
 ![管道斜视近景](docs/figures/surface/pipes_closeup_compare.png)
 
-*图 6　斜视近景：管道与阀组的立体感与遮挡关系。*
+*图 6　斜视近景（输入同图 5）：管道与阀组的立体感与遮挡关系。*
 
 ![全场景 PyMeshLab 表面](docs/figures/surface/mlab_images_lite_full.png)
 
-*图 7　7 张全场景 PyMeshLab 表面（350k 面）。顶部管廊被切成若干片，是「单侧观测 + 封口裁剪」的必然结果。*
+*图 7　7 张全场景 PyMeshLab 表面（350k 面；输入 VGGT-Omega 7 张的位姿 + 深度反投影点云）。顶部管廊被切成若干片，是「单侧观测 + 封口裁剪」的必然结果。*
 
-**结论**：离线出图用 **PyMeshLab Screened Poisson**（细节最好，CPU 即可，无需权重）；需要秒级/可增量时用 **TSDF**；RIMLS 与 NKSR 目前都不该进入生产管线。
+**结论**：两者都吃 VGGT-Omega 的位姿 + 深度，差别只在表面算法——离线出图用 **PyMeshLab Screened Poisson**（细节最好，CPU 即可，无需权重）；需要秒级/可增量时用 **TSDF**；RIMLS 与 NKSR 目前都不该进入生产管线。
 
 ### 5.1 2026-12 三维重建 SOTA 判定
 
 > 下面全部是**论文层面的候选，本机未实测**；接入后必须按 §1.3 计时与 §1.4 指标口径跑，才能进 §0 榜单。
 > 判定「最优」按目标分档，不混在一起比。
+> 接入时几何输入默认沿用 VGGT-Omega（缓存里的位姿 + 深度，或 `methods/vggt_omega/outputs/cloud_*.npz`），并在本表与 `methods/<name>/README.md` 写明「输入来自哪个上游方案、哪套数据、哪份点集」（AGENTS.md §4）。
 
 | 路线 | 当前本机最优 | 2026-12 值得先验证的候选 | 说明 |
 |---|---|---|---|
@@ -195,8 +198,8 @@ Intel i9-14900KF（32 线程）+ RTX 3090 24 GB；Python 3.12；torch 2.15 + cu1
 | 鱼眼 / 全景 / 多相机类型混用 | **Any3R** | 鱼眼去畸变后再跑 VGGT-Omega | 一套权重覆盖 90°~360° |
 | 长序列流式（在线） | **ZipMap** | VGGT-Omega（分块） | 线性时间、点云最密 |
 | 需要经典可解释的 SfM 与稀疏点 | **COLMAP** | — | 重投影误差可直接看；GLUEMAP 见 [docs/appendix/](docs/appendix/) |
-| 高精度离线表面 | **PyMeshLab Screened Poisson** | Open3D Poisson | 细节与贴合度最好 |
-| 秒级表面 / 增量更新 | **TSDF** | VBGL | 0.3 s |
+| 高精度离线表面 | **PyMeshLab Screened Poisson** | Open3D Poisson | 细节与贴合度最好（输入 VGGT-Omega 位姿 + 深度） |
+| 秒级表面 / 增量更新 | **TSDF** | VBGL | 0.3 s（输入同上） |
 | 内参未知且不想标定 | **VGGT-Omega**（预测 +0.25%）或 Any3R（猜视场只差 0.7%） | COLMAP 自标定 | 前馈模型的内参已经可用 |
 
 **三维重建（2026-12 候选，未实测）**：前馈直出网格先试 **TriSplat**；保真度上限试 **PGSR / 2DGS**；
@@ -240,6 +243,7 @@ uv run sota-real-3d-reconstruction compare
 
 | 日期 | 变更 |
 |---|---|
+| 2026-12-19 | 修复点云光栅器 `viz/raster.py::render_points` 的 z-buffer 方向（原实现是远点覆盖近点，多视角点云合渲染时深色管道被其他视角的混色远点盖掉，图 5 点云列「管道中段消失」）；用已有 GLB / npz 重出图 1 / 2 / 4 / 5 / 6，指标与结论不变。表面环节（§0 / §5 / §6、`docs/`、各 method README）补「几何输入来源」标注：全部为 VGGT-Omega 位姿 + 深度，并写入 AGENTS.md §4 评测契约 |
 | 2026-12-18 | **方案自包含目录重构**：各方案从 `src/.../baselines` / `recon` / `surface` 与 `docs/methods` / `surface` / `appendix/methods` 统一迁到根级 `methods/<name>/`（`method.json` + `adapter.py` + `README.md` + `paper/` + `results/` + `data/` + `scripts/` + `outputs/`）；新增 `paths.py` / `registry.py` 与 `info` / `report` 子命令；方案专属指标归档为 `methods/<name>/results/metrics.json`，`report` 汇总到 `docs/metrics/raw/summary.json`；历史结论与数字未变 |
 | 2026-12-08 | **文档结构重组**：本汇总报告上移到根 `README.md`；新增 [docs/overview.md](docs/overview.md)（项目概况）；`docs/` 下每个方案一个文件夹（`README.md` + `paper/` + `results/` + `data/`），论文 PDF 与方案专属指标 JSON 移入对应文件夹；共享汇总图仍保留在 `docs/figures/`，共享汇总指标保留在 `docs/metrics/raw/` |
 | 2026-12-07 | **文档重组**：每个环节只保留按用途分档的前两名；GLUEMAP / ABot / DA3 / NKSR 移入 [docs/appendix/](docs/appendix/)；新增 [docs/io_contract.md](docs/io_contract.md)（输入输出契约）与 [docs/upstream/](docs/upstream/)（各项目官方 README 原文） |
